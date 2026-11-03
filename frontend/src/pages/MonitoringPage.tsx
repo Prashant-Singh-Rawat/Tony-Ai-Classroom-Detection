@@ -147,28 +147,11 @@ interface ActivityBoxConfig {
 
 function getActivityBoxConfig(det: BoundingBox): ActivityBoxConfig {
   const rawLabel = (det.activityLabel || '').trim()
+  const statusColor = (det.statusColor || '').toUpperCase()
 
-  // 1. RED: Phone visible (COCO class 67 detected overlapping person)
+  // 1. BLUE: Hand raised (Left / Right / Both) — Primary active gesture
   if (
-    rawLabel === 'Phone visible' ||
-    rawLabel === 'PHONE_VISIBLE' ||
-    (det.classId as number) === 67 ||
-    det.detectedObjects?.includes('cell phone') ||
-    rawLabel.toLowerCase().includes('phone')
-  ) {
-    return {
-      category: 'phone_visible',
-      colorName: 'RED',
-      border: 'border-red-500 border-2 md:border-[2.5px] bg-red-500/15 shadow-red-500/30',
-      text: 'text-red-400 font-extrabold',
-      badgeBg: 'border-red-500/80 bg-slate-950/90 text-red-300 backdrop-blur-sm',
-      label: 'Phone visible',
-      isHand: false,
-    }
-  }
-
-  // 2. BLUE: Hand raised (Left / Right / Both)
-  if (
+    statusColor === 'BLUE' ||
     rawLabel.startsWith('Hand raised') ||
     rawLabel.includes('HAND_RAISED') ||
     det.handRaised
@@ -195,8 +178,47 @@ function getActivityBoxConfig(det: BoundingBox): ActivityBoxConfig {
     }
   }
 
-  // 3. YELLOW: Head down (Reading / Writing)
+  // 2. RED: Phone visible (ONLY when actually detected and classified as Phone Visible)
   if (
+    statusColor === 'RED' ||
+    rawLabel === 'Phone visible' ||
+    rawLabel === 'PHONE_VISIBLE' ||
+    (rawLabel.toLowerCase().includes('phone') && !rawLabel.toLowerCase().includes('facing'))
+  ) {
+    return {
+      category: 'phone_visible',
+      colorName: 'RED',
+      border: 'border-red-500 border-2 md:border-[2.5px] bg-red-500/15 shadow-red-500/30',
+      text: 'text-red-400 font-extrabold',
+      badgeBg: 'border-red-500/80 bg-slate-950/90 text-red-300 backdrop-blur-sm',
+      label: 'Phone visible',
+      isHand: false,
+    }
+  }
+
+  // 3. ORANGE: Turned sideways (Peer interaction / Sideways head turn)
+  if (
+    statusColor === 'ORANGE' ||
+    rawLabel === 'Turned sideways (possible interaction)' ||
+    rawLabel === 'TURNED_SIDEWAYS' ||
+    rawLabel === 'POSSIBLE_PEER_INTERACTION' ||
+    rawLabel === 'POSSIBLE_SPEAKING' ||
+    rawLabel.toLowerCase().includes('turned sideways')
+  ) {
+    return {
+      category: 'turned_sideways',
+      colorName: 'ORANGE',
+      border: 'border-orange-500 border-2 md:border-[2.5px] bg-orange-500/15 shadow-orange-500/30',
+      text: 'text-orange-400 font-bold',
+      badgeBg: 'border-orange-500/80 bg-slate-950/90 text-orange-300 backdrop-blur-sm',
+      label: 'Turned sideways',
+      isHand: false,
+    }
+  }
+
+  // 4. YELLOW: Head down (Reading / Writing)
+  if (
+    statusColor === 'YELLOW' ||
     rawLabel.startsWith('Head down') ||
     rawLabel === 'HEAD_DOWN_POSTURE' ||
     rawLabel.toLowerCase().includes('head down')
@@ -218,27 +240,10 @@ function getActivityBoxConfig(det: BoundingBox): ActivityBoxConfig {
     }
   }
 
-  // 4. ORANGE: Turned sideways (Peer interaction)
+  // 5. GREY: Needs review (Ambiguous or low confidence landmarks)
   if (
-    rawLabel === 'Turned sideways (possible interaction)' ||
-    rawLabel === 'TURNED_SIDEWAYS' ||
-    rawLabel === 'POSSIBLE_PEER_INTERACTION' ||
-    rawLabel === 'POSSIBLE_SPEAKING' ||
-    rawLabel.toLowerCase().includes('turned sideways')
-  ) {
-    return {
-      category: 'turned_sideways',
-      colorName: 'ORANGE',
-      border: 'border-orange-500 border-2 md:border-[2.5px] bg-orange-500/15 shadow-orange-500/30',
-      text: 'text-orange-400 font-bold',
-      badgeBg: 'border-orange-500/80 bg-slate-950/90 text-orange-300 backdrop-blur-sm',
-      label: 'Turned sideways',
-      isHand: false,
-    }
-  }
-
-  // 5. GREY: Needs review (Ambiguous or low confidence)
-  if (
+    statusColor === 'GREY' ||
+    statusColor === 'GRAY' ||
     rawLabel === 'Needs review' ||
     rawLabel === 'NEEDS_REVIEW' ||
     det.status === 'NEEDS_REVIEW' ||
@@ -255,7 +260,7 @@ function getActivityBoxConfig(det: BoundingBox): ActivityBoxConfig {
     }
   }
 
-  // 6. GREEN: Facing board (Default forward-facing posture)
+  // 6. GREEN: Facing board (Default forward-facing baseline)
   return {
     category: 'facing_board',
     colorName: 'GREEN',

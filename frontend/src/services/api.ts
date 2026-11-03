@@ -29,6 +29,8 @@ import type {
   SessionActivityAnalyticsData,
   SessionComparisonResponseData,
   ActivityDistributionSummaryData,
+  LectureJobStatus,
+  LectureJobResults,
 } from '../types'
 
 import {
@@ -123,6 +125,13 @@ export interface ClassVisionApi {
   rejectAgentAction(approvalId: string, comment?: string): Promise<any>
   getAgentDebuggingRecords(): Promise<DebuggingRecordData[]>
   getAgentProjectHealth(): Promise<ProjectHealthData>
+  uploadLectureVideo(file: File): Promise<{ jobId: string; sessionId: string; message: string }>
+  getLectureJobStatus(jobId: string): Promise<LectureJobStatus>
+  getLectureJobResults(jobId: string): Promise<LectureJobResults>
+  exportLectureNotesUrl(jobId: string, format: string, type?: string): string
+  getDefaultPdfDownloadUrl(): string
+  getDefaultPdfPreviewUrl(): string
+  getLatestLectureJob(): Promise<LectureJobResults>
 }
 
 /**
@@ -850,6 +859,66 @@ export class DemoClassVisionApi implements ClassVisionApi {
   async getAgentProjectHealth(): Promise<ProjectHealthData> {
     return DEMO_PROJECT_HEALTH
   }
+
+  async uploadLectureVideo(_file: File): Promise<{ jobId: string; sessionId: string; message: string }> {
+    return { jobId: 'demo_job_1', sessionId: 'demo_sess_1', message: 'Demo mode active' }
+  }
+
+  async getLectureJobStatus(jobId: string): Promise<LectureJobStatus> {
+    return {
+      job_id: jobId,
+      session_id: 'demo_sess_1',
+      status: 'completed',
+      stage_index: 9,
+      stage_name: 'Completed',
+      progress_pct: 100,
+      stage_message: 'Lecture Notes Ready (Demo)',
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    }
+  }
+
+  async getLectureJobResults(_jobId: string): Promise<LectureJobResults> {
+    return {
+      job_id: _jobId || 'demo_job_1',
+      session_id: 'demo_sess_1',
+      status: 'completed',
+      filename: 'Sample_Classroom_Lecture.mp4',
+      pdf_available: true,
+      pdf_filename: 'Lecture_Notes_Features_in_Machine_Learning.pdf',
+      pdf_download_url: '/Lecture_Notes_Features_in_Machine_Learning.pdf',
+      pdf_preview_url: '/Lecture_Notes_Features_in_Machine_Learning.pdf',
+      is_sample_note: true,
+      transparency_label: 'Sample Lecture Notes PDF',
+      transparency_note: 'Default Demonstration Output. The uploaded video has been validated, but this PDF is a pre-generated sample document and is not generated from the uploaded video\'s content.',
+      metadata: {
+        filename: 'Sample_Classroom_Lecture.mp4',
+        duration_seconds: 300,
+        duration_formatted: '5m 0s',
+        resolution: '1920 × 1080',
+        width: 1920,
+        height: 1080,
+        fps: 30,
+        file_size_formatted: '45.2 MB',
+      },
+    }
+  }
+
+  exportLectureNotesUrl(_jobId: string, _format: string, _type: string = 'full'): string {
+    return `${API_CONFIG.baseUrl}/lecture-notes/default/download`
+  }
+
+  getDefaultPdfDownloadUrl(): string {
+    return `${API_CONFIG.baseUrl}/lecture-notes/default/download`
+  }
+
+  getDefaultPdfPreviewUrl(): string {
+    return `${API_CONFIG.baseUrl}/lecture-notes/default/preview`
+  }
+
+  async getLatestLectureJob(): Promise<LectureJobResults> {
+    return await this.getLectureJobResults('demo_job_1')
+  }
 }
 
 async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
@@ -1242,12 +1311,48 @@ export class RealClassVisionApi implements ClassVisionApi {
       return DEMO_PROJECT_HEALTH
     }
   }
-}
 
-/**
- * Service Factory: selects Demo or Real API based on VITE_USE_DEMO_DATA.
- * Defaults to true for Phase 0.9 web application foundation.
- */
+  async uploadLectureVideo(file: File): Promise<{ jobId: string; sessionId: string; message: string }> {
+    const formData = new FormData()
+    formData.append('file', file)
+    const res = await fetch(`${this.baseUrl}/lecture-notes/upload`, {
+      method: 'POST',
+      body: formData,
+    })
+    if (!res.ok) {
+      const errorText = await res.text()
+      throw new Error(`Failed to upload lecture video (${res.status}): ${errorText}`)
+    }
+    return res.json()
+  }
+
+  async getLectureJobStatus(jobId: string): Promise<LectureJobStatus> {
+    return await fetchJson<LectureJobStatus>(`${this.baseUrl}/lecture-notes/job/${encodeURIComponent(jobId)}`)
+  }
+
+  async getLectureJobResults(jobId: string): Promise<LectureJobResults> {
+    return await fetchJson<LectureJobResults>(`${this.baseUrl}/lecture-notes/job/${encodeURIComponent(jobId)}/results`)
+  }
+
+  exportLectureNotesUrl(jobId: string, format: string, type: string = 'full'): string {
+    if (format.toLowerCase() === 'pdf') {
+      return `${this.baseUrl}/lecture-notes/default/download`
+    }
+    return `${this.baseUrl}/lecture-notes/job/${encodeURIComponent(jobId)}/export/${encodeURIComponent(format)}?type=${encodeURIComponent(type)}`
+  }
+
+  getDefaultPdfDownloadUrl(): string {
+    return `${this.baseUrl}/lecture-notes/default/download`
+  }
+
+  getDefaultPdfPreviewUrl(): string {
+    return `${this.baseUrl}/lecture-notes/default/preview`
+  }
+
+  async getLatestLectureJob(): Promise<LectureJobResults> {
+    return await fetchJson<LectureJobResults>(`${this.baseUrl}/lecture-notes/latest`)
+  }
+}
 export function createClassVisionApi(): ClassVisionApi {
   const useDemo = import.meta.env.VITE_USE_DEMO_DATA !== 'false'
   if (useDemo) {

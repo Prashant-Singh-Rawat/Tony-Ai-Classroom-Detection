@@ -141,3 +141,4 @@ Annotated verification screenshots saved to [`docs/screenshots/false_sideways_fi
    - For students seated in back rows where bounding box height $< 15$ pixels, YOLO keypoints degrade below confidence $0.20$. In these cases, the system correctly falls back to `NEEDS_REVIEW` (Gray) rather than fabricating orientations.
 2. **Strict Privacy Preservation**:
    - Zero facial recognition, zero facial landmark tracking, and zero emotion inference are utilized. Body orientation is derived exclusively from COCO-17 torso, shoulder, and hip landmarks.
+

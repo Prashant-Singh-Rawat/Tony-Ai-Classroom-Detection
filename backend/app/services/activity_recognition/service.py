@@ -48,6 +48,7 @@ from backend.app.core.activity_config import (
     COLOR_RED,
     COLOR_ORANGE,
     COLOR_YELLOW,
+    COLOR_GREY,
     HEAD_DOWN_DURATION_THRESHOLD_SEC,
     PHONE_CONSECUTIVE_FRAMES,
     SIDEWAYS_SUSTAINED_SECONDS,
@@ -64,7 +65,7 @@ from backend.app.core.activity_config import (
 # Yellow: Needs review
 ACTIVITY_COLORS: Dict[ActivityLabel, str] = {
     ActivityLabel.NO_FLAG_OBSERVED: COLOR_GREEN,
-    ActivityLabel.HEAD_DOWN_POSTURE: COLOR_ORANGE,
+    ActivityLabel.HEAD_DOWN_POSTURE: COLOR_YELLOW,
     ActivityLabel.PHONE_VISIBLE: COLOR_RED,
     ActivityLabel.POSSIBLE_PEER_INTERACTION: COLOR_ORANGE,
     ActivityLabel.POSSIBLE_SPEAKING: COLOR_ORANGE,
@@ -72,7 +73,7 @@ ACTIVITY_COLORS: Dict[ActivityLabel, str] = {
     ActivityLabel.LEFT_HAND_RAISED: COLOR_BLUE,
     ActivityLabel.RIGHT_HAND_RAISED: COLOR_BLUE,
     ActivityLabel.BOTH_HANDS_RAISED: COLOR_BLUE,
-    ActivityLabel.NEEDS_REVIEW: COLOR_YELLOW,
+    ActivityLabel.NEEDS_REVIEW: COLOR_GREY,
 }
 
 DISPLAY_LABELS: Dict[ActivityLabel, str] = {
@@ -165,11 +166,26 @@ class ActivityRecognitionService:
         self,
         box: BoundingBox,
         kp_map: Dict[str, Keypoint],
-    ) -> Tuple[bool, float, Dict[str, Any]]:
+    ) -> Tuple[bool, float, Dict[str, float]]:
         """
         Evaluates student facing alignment against the calibrated whiteboard region.
         In elevated rear-camera positions, student orientation is derived from the shoulder vector.
+        In front-camera/webcam views, orientation is derived primarily from forward head direction.
         """
+        # 1. Frontal Head Orientation Check
+        head_fwd, head_sw, head_unc, yaw_score, head_metrics = self._analyze_head_orientation(kp_map, box)
+        if head_fwd is True:
+            align_score = round(1.0 - yaw_score * 0.4, 3)
+            return True, align_score, {
+                "alignmentScore": float(align_score),
+                "headYawScore": float(yaw_score),
+            }
+        elif head_sw is True:
+            return False, 0.10, {
+                "alignmentScore": 0.10,
+                "headYawScore": float(yaw_score),
+            }
+
         calib = self.board_calibration or WHITEBOARD_DEFAULT_CALIBRATION
         board_cx = (calib.get("x1", 20.0) + calib.get("x2", 80.0)) / 2.0
         board_cy = (calib.get("y1", 5.0) + calib.get("y2", 35.0)) / 2.0
@@ -177,7 +193,6 @@ class ActivityRecognitionService:
         student_cx = box.x + box.w / 2.0
         student_cy = box.y + box.h / 2.0
 
-        # Vector pointing from student toward whiteboard center
         target_vec = np.array([board_cx - student_cx, board_cy - student_cy], dtype=float)
         norm_t = np.linalg.norm(target_vec)
         if norm_t > 0:
@@ -188,10 +203,6 @@ class ActivityRecognitionService:
         l_sh = kp_map.get("left_shoulder")
         r_sh = kp_map.get("right_shoulder")
         if l_sh and r_sh and l_sh.confidence >= 0.25 and r_sh.confidence >= 0.25:
-            # Body forward vector orthogonal to shoulder axis (pointing toward front of person)
-            # Body forward vector orthogonal to shoulder axis (pointing toward front of person, away from camera)
-            # In screen coordinates (+X right, +Y down), right shoulder is at greater X than left shoulder (sh_dx > 0).
-            # Vector pointing forward into classroom toward board (negative Y) is (sh_dy, -sh_dx).
             sh_dx = r_sh.x - l_sh.x
             sh_dy = r_sh.y - l_sh.y
             body_vec = np.array([sh_dy, -sh_dx], dtype=float)
@@ -217,10 +228,6 @@ class ActivityRecognitionService:
             "boardCenterY": float(board_cy),
             "shouldersAvailable": 0.0,
         }
-
-    # ---------------------------------------------------------------------------
-    # Core Evaluation Pipeline
-    # ---------------------------------------------------------------------------
 
     def analyze_frame(
         self,
@@ -296,8 +303,10 @@ class ActivityRecognitionService:
             box.activityDurationSeconds = round(buffer.current_duration_seconds, 1)
             box.activityEvidence = final_evidence.rationale
             box.statusColor = color
-            if has_phone:
+            if has_phone and (final_label == ActivityLabel.PHONE_VISIBLE or phone_conf >= 0.50):
                 box.detectedObjects = ["cell phone"]
+            else:
+                box.detectedObjects = None
 
         # 4. Prune missing tracks
         active_ids = set(box.id for box in person_boxes if box.id)
@@ -437,20 +446,18 @@ class ActivityRecognitionService:
         peer_evidence: Optional[Dict[str, Any]],
         is_pose_mode: bool,
     ) -> Tuple[ActivityLabel, float, ActivityEvidence]:
-        """Evaluates instantaneous activity candidates for an individual person."""
-        # 1. Priority A: Phone Visible (Requires actual phone object detection)
-        if has_phone and phone_conf >= 0.20:
-            evidence = ActivityEvidence(
-                detectorUsed="YOLOv8n (COCO Class 67)",
-                observedFeatures=["Spatial proximity of detected cell phone to tracked person body/hands"],
-                geometryMetrics={"phoneConfidence": phone_conf},
-                detectedObjects=["cell phone"],
-                rationale=f"COCO cell phone detected in hand/torso region (confidence: {phone_conf:.0%}).",
-            )
-            return ActivityLabel.PHONE_VISIBLE, phone_conf, evidence
-
+        """Evaluates instantaneous activity candidates for an individual person with clear evidence priority."""
         # In Person Mode without pose keypoints, only phone detection or normal presence can be evaluated
         if not is_pose_mode or not box.keypoints:
+            if has_phone and phone_conf >= 0.30:
+                evidence = ActivityEvidence(
+                    detectorUsed="YOLOv8n (COCO Class 67)",
+                    observedFeatures=["Spatial proximity of detected cell phone to tracked person body/hands"],
+                    geometryMetrics={"phoneConfidence": phone_conf},
+                    detectedObjects=["cell phone"],
+                    rationale=f"COCO cell phone detected in hand/torso region (confidence: {phone_conf:.0%}).",
+                )
+                return ActivityLabel.PHONE_VISIBLE, phone_conf, evidence
             evidence = ActivityEvidence(
                 detectorUsed="YOLOv8n (Person Mode)",
                 observedFeatures=["Person bounding box tracked"],
@@ -461,18 +468,28 @@ class ActivityRecognitionService:
         # Map keypoints to dictionary for fast O(1) access
         kp_map: Dict[str, Keypoint] = {kp.name: kp for kp in box.keypoints}
 
-        # 2. Priority B: Hand-Raising Posture (Left, Right, Both)
+        # Priority 1: Hand-Raising Posture (Active classroom participation takes precedence)
         hand_status, hand_conf, hand_ev = self._evaluate_hand_raise(kp_map)
         if hand_status in (ActivityLabel.BOTH_HANDS_RAISED, ActivityLabel.LEFT_HAND_RAISED, ActivityLabel.RIGHT_HAND_RAISED, ActivityLabel.HAND_RAISED):
             return hand_status, hand_conf, hand_ev
 
-        # 3. Priority C: Head-Down Posture
+        # Priority 2: Phone Visible (Requires actual detected cell phone with sufficient confidence)
+        if has_phone and phone_conf >= 0.25:
+            evidence = ActivityEvidence(
+                detectorUsed="YOLOv8n (COCO Class 67)",
+                observedFeatures=["Spatial proximity of detected cell phone to tracked person body/hands"],
+                geometryMetrics={"phoneConfidence": phone_conf},
+                detectedObjects=["cell phone"],
+                rationale=f"COCO cell phone detected in hand/torso region (confidence: {phone_conf:.0%}).",
+            )
+            return ActivityLabel.PHONE_VISIBLE, phone_conf, evidence
+
+        # Priority 3: Head-Down Posture (Continuous head lower)
         is_head_down, hd_conf, hd_ev = self._evaluate_head_down_posture(kp_map)
         if is_head_down:
             return ActivityLabel.HEAD_DOWN_POSTURE, hd_conf, hd_ev
 
-        # 4. Priority D: Possible Peer Interaction / Turned Sideways
-        # Mutual peer candidate interaction if detected
+        # Priority 4: Turned Sideways / Possible Peer Interaction
         if is_peer_candidate and peer_evidence:
             peer_ev = ActivityEvidence(
                 detectorUsed="YOLOv8n-pose Keypoint Geometry",
@@ -482,17 +499,16 @@ class ActivityRecognitionService:
             )
             return ActivityLabel.POSSIBLE_PEER_INTERACTION, 0.85, peer_ev
 
-        # Observable individual orientation, shoulder & hip foreshortening, and board alignment
         is_sideways, sw_conf, sw_ev = self._evaluate_turned_sideways(box, kp_map)
         if is_sideways:
             return ActivityLabel.POSSIBLE_PEER_INTERACTION, sw_conf, sw_ev
 
-        # 5. Check for ambiguous / heavily occluded keypoints (NEEDS_REVIEW)
+        # Priority 5: Ambiguous / Heavily Occluded Keypoints (Needs Review)
         is_uncertain, unc_conf, unc_ev = self._evaluate_uncertain_posture(box, kp_map)
         if is_uncertain:
             return ActivityLabel.NEEDS_REVIEW, unc_conf, unc_ev
 
-        # 6. Facing Board (Calibrated forward direction - default upright seated state)
+        # Priority 6: Facing Board (Baseline upright forward-facing posture)
         is_facing, align_score, align_meta = self._evaluate_facing_board(box, kp_map)
         features = ["Upright posture", "Arms lowered", f"Oriented toward calibrated board (score: {align_score:.2f})"]
         rationale = f"Seated upright facing calibrated whiteboard region (alignment {align_score:.0%}). No supported physical activity flag observed."
@@ -605,40 +621,238 @@ class ActivityRecognitionService:
 
         return False, 0.0, ActivityEvidence()
 
+    # ---------------------------------------------------------------------------
+    # Forward-Facing Guard Helpers  (added in front-facing fix)
+    # ---------------------------------------------------------------------------
+
+    def _analyze_head_orientation(
+        self,
+        kp_map: Dict[str, Keypoint],
+        box: BoundingBox,
+    ) -> Tuple[Optional[bool], Optional[bool], bool, float, Dict[str, float]]:
+        """
+        Evaluates head orientation using available YOLOv8-pose facial landmarks.
+        Separates head rotation (Yaw) from head tilt (Roll) using roll-invariant projection.
+        Returns:
+            (is_forward, is_sideways, is_uncertain, yaw_score, debug_metrics)
+            where:
+            - is_forward is True if face is approximately forward-facing (GREEN candidate).
+              Slight head tilt (roll), normal sitting posture, or natural slight left/right
+              rotation within forward tolerance returns is_forward = True.
+            - is_sideways is True if face has clear, substantial sideways rotation (ORANGE candidate).
+            - is_uncertain is True if landmarks are degraded, occluded, or ambiguous (GRAY candidate).
+            - (None, None, False, 0.0, ...) if no frontal face landmarks are visible (e.g. rear-camera view).
+        All returned metrics values are strictly floats.
+        """
+        nose = kp_map.get("nose")
+        l_eye = kp_map.get("left_eye")
+        r_eye = kp_map.get("right_eye")
+        l_ear = kp_map.get("left_ear")
+        r_ear = kp_map.get("right_ear")
+        l_sh = kp_map.get("left_shoulder")
+        r_sh = kp_map.get("right_shoulder")
+
+        c_n = nose.confidence if nose else 0.0
+        c_le = l_eye.confidence if l_eye else 0.0
+        c_re = r_eye.confidence if r_eye else 0.0
+        c_la = l_ear.confidence if l_ear else 0.0
+        c_ra = r_ear.confidence if r_ear else 0.0
+        c_ls = l_sh.confidence if l_sh else 0.0
+        c_rs = r_sh.confidence if r_sh else 0.0
+
+        # Check if frontal face landmarks exist with minimal confidence
+        face_confs = [c for c in [c_n, c_le, c_re, c_la, c_ra] if c >= 0.20]
+        if len(face_confs) == 0:
+            return None, None, False, 0.0, {"faceKeypointsCount": 0.0}
+
+        # If nose and both eyes are below reliable threshold -> uncertain/occluded
+        if c_n < 0.20 and (c_le < 0.20 and c_re < 0.20):
+            return False, False, True, 0.0, {"faceKeypointsCount": float(len(face_confs))}
+
+        # -------------------------------------------------------------------
+        # Signal 1: Roll-Invariant Eye-Nose Lateral Projection (Primary Yaw Signal)
+        # -------------------------------------------------------------------
+        # By projecting the nose position onto the eye-line unit vector,
+        # head tilt (roll) does NOT create false lateral deviation.
+        eye_dev: Optional[float] = None
+        head_tilt_deg: float = 0.0
+        eye_ux: float = 1.0
+        eye_uy: float = 0.0
+        eye_dist: float = 0.0
+
+        if c_le >= 0.22 and c_re >= 0.22 and c_n >= 0.20:
+            eye_dx = r_eye.x - l_eye.x
+            eye_dy = r_eye.y - l_eye.y
+            eye_dist = float(np.hypot(eye_dx, eye_dy))
+
+            if eye_dist >= 1.5:
+                # Unit vector along eye axis (pointing from left eye to right eye)
+                eye_ux = eye_dx / eye_dist
+                eye_uy = eye_dy / eye_dist
+
+                # Midpoint between eyes
+                mid_x = (l_eye.x + r_eye.x) / 2.0
+                mid_y = (l_eye.y + r_eye.y) / 2.0
+
+                # Lateral displacement of nose projected along the eye line axis
+                # Nose on midline has lateral_offset ~ 0.0, regardless of 2D head tilt!
+                lateral_offset = (nose.x - mid_x) * eye_ux + (nose.y - mid_y) * eye_uy
+
+                # Normalized deviation: 0 = centered, 1.0 = nose shifted to eye position
+                eye_dev = abs(lateral_offset) / max(1.0, eye_dist / 2.0)
+
+                # Head tilt (roll) angle in degrees
+                tilt = abs(float(np.degrees(np.arctan2(eye_dy, eye_dx))))
+                if tilt > 90.0:
+                    tilt = 180.0 - tilt
+                head_tilt_deg = round(tilt, 1)
+
+        # -------------------------------------------------------------------
+        # Signal 2: Roll-Invariant Ear-Nose Symmetry
+        # -------------------------------------------------------------------
+        ear_dev: Optional[float] = None
+        if c_la >= 0.25 and c_ra >= 0.25 and c_n >= 0.20 and eye_dist >= 1.5:
+            d_ear_l = abs((l_ear.x - nose.x) * eye_ux + (l_ear.y - nose.y) * eye_uy)
+            d_ear_r = abs((r_ear.x - nose.x) * eye_ux + (r_ear.y - nose.y) * eye_uy)
+            ear_span = d_ear_l + d_ear_r
+            if ear_span >= 3.0:
+                ear_dev = abs(d_ear_l - d_ear_r) / max(4.0, ear_span)
+        elif max(c_la, c_ra) >= 0.35 and min(c_la, c_ra) < 0.18:
+            # One ear occluded: ONLY reinforce if eye deviation is already substantial (>= 0.45)
+            # Normal webcam users often have hair/shadow covering one ear while looking straight!
+            if eye_dev is not None and eye_dev >= 0.45:
+                ear_dev = 0.65
+
+        # -------------------------------------------------------------------
+        # Signal 3: Nose Centering Relative to Shoulders (Supporting Signal)
+        # -------------------------------------------------------------------
+        sh_offset: Optional[float] = None
+        if c_ls >= 0.25 and c_rs >= 0.25 and c_n >= 0.20:
+            sh_span = abs(l_sh.x - r_sh.x)
+            if sh_span >= 4.0:
+                sh_mid_x = (l_sh.x + r_sh.x) / 2.0
+                sh_offset = abs(nose.x - sh_mid_x) / max(1.0, sh_span / 2.0)
+
+        # -------------------------------------------------------------------
+        # Signal 4: Single Eye Visible (Severe 3/4 or full profile view)
+        # -------------------------------------------------------------------
+        single_eye_dev: Optional[float] = None
+        if (max(c_le, c_re) >= 0.35 and min(c_le, c_re) < 0.18) and c_n >= 0.25:
+            single_eye_dev = 0.75
+
+        # -------------------------------------------------------------------
+        # Composite Head Yaw Calculation
+        # -------------------------------------------------------------------
+        yaw_score: float = 0.0
+        if eye_dev is not None:
+            yaw_score = eye_dev
+            if ear_dev is not None:
+                yaw_score = 0.75 * eye_dev + 0.25 * ear_dev
+        elif single_eye_dev is not None:
+            yaw_score = single_eye_dev
+            if ear_dev is not None:
+                yaw_score = max(yaw_score, ear_dev)
+        elif ear_dev is not None:
+            yaw_score = ear_dev
+        elif sh_offset is not None:
+            yaw_score = sh_offset
+        else:
+            return False, False, True, 0.0, {"faceKeypointsCount": float(len(face_confs))}
+
+        metrics: Dict[str, float] = {
+            "headYawScore": round(yaw_score, 3),
+            "headTiltDeg": float(head_tilt_deg),
+        }
+        if eye_dev is not None:
+            metrics["eyeDev"] = round(eye_dev, 3)
+        if ear_dev is not None:
+            metrics["earDev"] = round(ear_dev, 3)
+        if sh_offset is not None:
+            metrics["shOffset"] = round(sh_offset, 3)
+
+        # -------------------------------------------------------------------
+        # Classification Boundaries: Selective & Conservative
+        # -------------------------------------------------------------------
+        # - Straight or natural small movement: FORWARD (GREEN)
+        #   A small head tilt, slight left/right rotation remains GREEN.
+        # - Substantial sideways rotation (yaw_score >= 0.50 or sh_offset >= 0.65): SIDEWAYS (ORANGE)
+        # - Ambiguous (0.42 < yaw_score < 0.50): UNCERTAIN (GRAY / NEEDS REVIEW)
+        is_fwd = (yaw_score <= 0.42) and (sh_offset is None or sh_offset <= 0.55)
+        is_sw = (yaw_score >= 0.50) or (sh_offset is not None and sh_offset >= 0.65)
+        is_unc = not is_fwd and not is_sw
+
+        return is_fwd, is_sw, is_unc, round(yaw_score, 3), metrics
+
     def _evaluate_turned_sideways(
         self,
         box: BoundingBox,
         kp_map: Dict[str, Keypoint],
     ) -> Tuple[bool, float, ActivityEvidence]:
         """
-        Evaluates whether an individual student is turned sideways or facing away from the board.
-        Uses observable upper-body geometry:
-        1. Shoulder foreshortening (narrow horizontal span relative to euclidean distance).
-        2. Hip foreshortening and torso orientation when hips are visible.
-        3. Shoulder tilt relative to horizontal indicating body yaw.
-        4. Torso normal vector alignment relative to calibrated classroom whiteboard vector.
-        5. Asymmetric profile sitting (one shoulder dominant, contralateral shoulder occluded in narrow bbox).
-        6. Sustained lateral head turn (nose/ear offset relative to shoulder axis).
+        Evaluates whether a student is turned sideways or facing away from the board.
+        Uses head orientation as primary signal, with body foreshortening for lateral desk sitting.
         """
         l_sh = kp_map.get("left_shoulder")
         r_sh = kp_map.get("right_shoulder")
         l_hip = kp_map.get("left_hip")
         r_hip = kp_map.get("right_hip")
-        nose = kp_map.get("nose")
-        l_ear = kp_map.get("left_ear")
-        r_ear = kp_map.get("right_ear")
 
         ls_conf = l_sh.confidence if l_sh else 0.0
         rs_conf = r_sh.confidence if r_sh else 0.0
         lh_conf = l_hip.confidence if l_hip else 0.0
         rh_conf = r_hip.confidence if r_hip else 0.0
-        nose_conf = nose.confidence if nose else 0.0
 
         both_shoulders_vis = (ls_conf >= 0.20 and rs_conf >= 0.20)
         both_hips_vis = (lh_conf >= 0.20 and rh_conf >= 0.20)
         one_shoulder_vis = (max(ls_conf, rs_conf) >= 0.35 and min(ls_conf, rs_conf) < 0.20)
 
-        # Calibrated whiteboard direction
+        # -------------------------------------------------------------------
+        # RULE 1: Profile View Check (One shoulder dominant, opposite occluded)
+        # -------------------------------------------------------------------
+        if one_shoulder_vis:
+            bbox_aspect = box.w / max(1.0, box.h)
+            if bbox_aspect <= 0.55:
+                vis_sh_name = "Left" if ls_conf > rs_conf else "Right"
+                ev = ActivityEvidence(
+                    detectorUsed="YOLOv8n-pose Profile Geometry",
+                    observedFeatures=[
+                        f"Profile view with dominant {vis_sh_name} shoulder",
+                        f"Narrow bbox aspect ratio ({bbox_aspect:.2f})",
+                    ],
+                    geometryMetrics={
+                        "bboxAspect": round(bbox_aspect, 2),
+                        "dominantShoulderConf": round(max(ls_conf, rs_conf), 2),
+                    },
+                    rationale=f"Profile sitting posture: {vis_sh_name} shoulder dominant ({max(ls_conf, rs_conf):.0%}), far shoulder occluded by torso.",
+                )
+                return True, 0.78, ev
+
+        # -------------------------------------------------------------------
+        # RULE 2: Torso Geometry Pre-calculation
+        # -------------------------------------------------------------------
+        sh_dx = (r_sh.x - l_sh.x) if (l_sh and r_sh) else 0.0
+        sh_dy = (r_sh.y - l_sh.y) if (l_sh and r_sh) else 0.0
+        sh_euclid = float(np.hypot(sh_dx, sh_dy)) if both_shoulders_vis else 0.0
+        sh_width_x = abs(sh_dx)
+
+        sh_floor = max(12.0, sh_euclid)
+        ratio_sh = (sh_width_x / sh_floor) if sh_floor > 0 else 1.0
+
+        sh_tilt_deg = abs(float(np.degrees(np.arctan2(sh_dy, sh_dx)))) if both_shoulders_vis else 0.0
+        if sh_tilt_deg > 90.0:
+            sh_tilt_deg = 180.0 - sh_tilt_deg
+
+        ratio_hip = 1.0
+        if both_hips_vis:
+            hip_dx = r_hip.x - l_hip.x
+            hip_dy = r_hip.y - l_hip.y
+            hip_euclid = float(np.hypot(hip_dx, hip_dy))
+            hip_floor = max(10.0, hip_euclid)
+            ratio_hip = abs(hip_dx) / hip_floor
+            ratio_torso = 0.6 * ratio_sh + 0.4 * ratio_hip
+        else:
+            ratio_torso = ratio_sh
+
         calib = self.board_calibration or WHITEBOARD_DEFAULT_CALIBRATION
         board_cx = (calib.get("x1", 20.0) + calib.get("x2", 80.0)) / 2.0
         board_cy = (calib.get("y1", 5.0) + calib.get("y2", 35.0)) / 2.0
@@ -647,124 +861,133 @@ class ActivityRecognitionService:
 
         target_vec = np.array([board_cx - student_cx, board_cy - student_cy], dtype=float)
         norm_t = np.linalg.norm(target_vec)
-        if norm_t > 0:
-            target_vec /= norm_t
-        else:
-            target_vec = np.array([0.0, -1.0])
+        target_vec = target_vec / norm_t if norm_t > 0 else np.array([0.0, -1.0])
 
-        # Case 1: Both shoulders visible -> detailed vector & foreshortening analysis
-        if both_shoulders_vis:
-            sh_dx = r_sh.x - l_sh.x
-            sh_dy = r_sh.y - l_sh.y
-            sh_euclid = float(np.hypot(sh_dx, sh_dy))
-            sh_width_x = abs(sh_dx)
+        body_vec = np.array([sh_dy, -sh_dx], dtype=float)
+        norm_b = np.linalg.norm(body_vec)
+        body_vec = body_vec / norm_b if norm_b > 0 else np.array([0.0, -1.0])
+        alignment = float(np.dot(body_vec, target_vec))
+        mean_sh_conf = (ls_conf + rs_conf) / 2.0
 
-            # Foreshortening ratio: projected horizontal width vs total euclidean length
-            ratio_sh = sh_width_x / max(12.0, sh_euclid)
-            sh_tilt_deg = abs(float(np.degrees(np.arctan2(sh_dy, sh_dx))))
-            if sh_tilt_deg > 90.0:
-                sh_tilt_deg = 180.0 - sh_tilt_deg
+        # Check for landmark inversion (reversed shoulders relative to eye lateral vector)
+        l_eye = kp_map.get("left_eye")
+        r_eye = kp_map.get("right_eye")
+        eye_sh_inverted = False
+        if l_eye and r_eye and l_sh and r_sh and l_eye.confidence >= 0.25 and r_eye.confidence >= 0.25 and ls_conf >= 0.25 and rs_conf >= 0.25:
+            eye_dx_val = l_eye.x - r_eye.x
+            sh_dx_val = l_sh.x - r_sh.x
+            if (eye_dx_val * sh_dx_val) < -1.0:
+                eye_sh_inverted = True
 
-            # Hip foreshortening if visible
-            ratio_hip = 1.0
-            if both_hips_vis:
-                hip_dx = r_hip.x - l_hip.x
-                hip_dy = r_hip.y - l_hip.y
-                hip_euclid = float(np.hypot(hip_dx, hip_dy))
-                ratio_hip = abs(hip_dx) / max(10.0, hip_euclid)
-                ratio_torso = 0.6 * ratio_sh + 0.4 * ratio_hip
-            else:
-                ratio_torso = ratio_sh
+        # Inverted shoulders facing away (only for genuine inverted keypoint configurations)
+        if both_shoulders_vis and sh_dx < -12.0 and mean_sh_conf >= 0.28 and eye_sh_inverted:
+            ev = ActivityEvidence(
+                detectorUsed="YOLOv8n-pose Shoulder Order",
+                observedFeatures=[
+                    "Reversed shoulder order: person facing away from board",
+                    f"sh_dx = {sh_dx:.1f} px (left shoulder screen-right of right shoulder)",
+                ],
+                geometryMetrics={
+                    "shoulderDx": round(sh_dx, 2),
+                    "alignmentScore": round(alignment, 3),
+                },
+                rationale=f"Person facing away from classroom board (reversed shoulder order, sh_dx={sh_dx:.1f} px).",
+            )
+            return True, round(mean_sh_conf, 2), ev
 
-            # Torso normal vector (direction chest/upper body is facing)
-            body_vec = np.array([sh_dy, -sh_dx], dtype=float)
-            norm_b = np.linalg.norm(body_vec)
-            if norm_b > 0:
-                body_vec /= norm_b
-            else:
-                body_vec = np.array([0.0, -1.0])
+        # Rear camera classroom desk sitting with foreshortened torso (sh_dx > 0)
+        if both_shoulders_vis and sh_dx > 0 and ratio_torso < 0.58 and mean_sh_conf >= 0.28:
+            ev = ActivityEvidence(
+                detectorUsed="YOLOv8n-pose Torso Foreshortening",
+                observedFeatures=[
+                    "Horizontal shoulder span foreshortened",
+                    f"Torso foreshortening ratio {ratio_torso:.2f} < 0.58",
+                ],
+                geometryMetrics={
+                    "foreshorteningRatio": round(ratio_torso, 3),
+                    "alignmentScore": round(alignment, 3),
+                },
+                rationale=f"Torso foreshortened sideways (foreshortening ratio: {ratio_torso:.2f} < 0.58). Seated sideways in desk.",
+            )
+            return True, 0.82, ev
 
-            alignment = float(np.dot(body_vec, target_vec))
+        # Rear camera: steep shoulder tilt with foreshortening (sh_dx > 0)
+        if both_shoulders_vis and sh_dx > 0 and sh_tilt_deg > 32.0 and ratio_sh < 0.72 and mean_sh_conf >= 0.28:
+            ev = ActivityEvidence(
+                detectorUsed="YOLOv8n-pose Shoulder Axis Tilt",
+                observedFeatures=[
+                    f"Shoulder axis tilted ({sh_tilt_deg:.1f} deg)",
+                    f"Torso foreshortened ({ratio_sh:.2f})",
+                ],
+                geometryMetrics={
+                    "shoulderTiltDeg": round(sh_tilt_deg, 1),
+                    "foreshorteningRatio": round(ratio_sh, 3),
+                },
+                rationale=f"Torso foreshortened sideways: shoulder line tilted {sh_tilt_deg:.1f} deg with horizontal compression {ratio_sh:.2f}.",
+            )
+            return True, 0.80, ev
 
-            # Head yaw offset relative to shoulder midline
-            yaw_offset = 0.0
-            if nose and nose_conf >= 0.20 and sh_width_x > 8.0:
-                sh_mid_x = (l_sh.x + r_sh.x) / 2.0
-                yaw_offset = (nose.x - sh_mid_x) / (sh_width_x / 2.0)
+        # -------------------------------------------------------------------
+        # RULE 3: Primary Head Orientation Evaluation
+        # -------------------------------------------------------------------
+        head_fwd, head_sw, head_unc, yaw_score, head_metrics = self._analyze_head_orientation(kp_map, box)
 
-            # Ear asymmetry (one ear clearly visible while other is occluded)
-            le_conf = l_ear.confidence if l_ear else 0.0
-            re_conf = r_ear.confidence if r_ear else 0.0
-            one_ear_vis = (max(le_conf, re_conf) >= 0.35 and min(le_conf, re_conf) < 0.15)
+        # Front-facing head is absolute GREEN guard for camera/board viewing
+        if head_fwd is True:
+            return False, 0.0, ActivityEvidence()
 
-            mean_sh_conf = (ls_conf + rs_conf) / 2.0
+        # Clear, substantial sideways head turn -> ORANGE
+        if head_sw is True:
+            ev = ActivityEvidence(
+                detectorUsed="YOLOv8n-pose Facial Landmark Yaw",
+                observedFeatures=[
+                    f"Head rotated sideways ({yaw_score:.2f} rotation deviation)",
+                    "Facial landmark lateral asymmetry",
+                ],
+                geometryMetrics=head_metrics,
+                rationale=f"Face clearly rotated sideways (head yaw score {yaw_score:.2f} >= 0.50). Sustained sideways head posture.",
+            )
+            return True, round(0.75 + min(0.20, (yaw_score - 0.50) * 0.5), 2), ev
 
-            mean_sh_conf = (ls_conf + rs_conf) / 2.0
+        # Ambiguous Head Orientation -> Do not force ORANGE
+        if head_unc is True:
+            return False, 0.0, ActivityEvidence()
 
-            # A. Facing Away from Board (alignment < -0.25)
+        # -------------------------------------------------------------------
+        # RULE 4: Additional Rear-Camera Alignment Checks (when face landmarks absent)
+        # -------------------------------------------------------------------
+        if both_shoulders_vis and sh_dx > 0:
             if alignment < -0.25 and mean_sh_conf >= 0.28:
                 ev = ActivityEvidence(
                     detectorUsed="YOLOv8n-pose Torso Vector",
-                    observedFeatures=["Torso facing away from whiteboard", f"Antiparallel board alignment ({alignment:.2f})"],
-                    geometryMetrics={"alignmentScore": round(alignment, 3), "foreshorteningRatio": round(ratio_torso, 3)},
-                    rationale=f"Body oriented away from classroom board into rear classroom (alignment {alignment:.2f}).",
+                    observedFeatures=[
+                        "Torso facing away from whiteboard",
+                        f"Antiparallel board alignment ({alignment:.2f})",
+                    ],
+                    geometryMetrics={
+                        "alignmentScore": round(alignment, 3),
+                        "foreshorteningRatio": round(ratio_torso, 3),
+                    },
+                    rationale=f"Body oriented away from classroom board (alignment {alignment:.2f}).",
                 )
                 return True, round(max(ls_conf, rs_conf), 2), ev
 
-            # B. Heavy Torso Foreshortening (shoulders/hips compressed horizontally from sideways seating)
-            if ratio_torso < 0.58 and mean_sh_conf >= 0.28:
-                ev = ActivityEvidence(
-                    detectorUsed="YOLOv8n-pose Torso Foreshortening",
-                    observedFeatures=["Horizontal shoulder span foreshortened", f"Torso foreshortening ratio {ratio_torso:.2f} < 0.58"],
-                    geometryMetrics={"foreshorteningRatio": round(ratio_torso, 3), "alignmentScore": round(alignment, 3)},
-                    rationale=f"Torso foreshortened sideways (ratio: {ratio_torso:.2f} < 0.58). Seated sideways in desk.",
-                )
-                return True, 0.85, ev
-
-            # C. Steep Shoulder Tilt with moderate foreshortening (perspective yaw angle)
-            if sh_tilt_deg > 32.0 and ratio_sh < 0.72 and mean_sh_conf >= 0.30:
-                ev = ActivityEvidence(
-                    detectorUsed="YOLOv8n-pose Shoulder Axis Tilt",
-                    observedFeatures=[f"Shoulder axis tilted ({sh_tilt_deg:.1f}°)", "Perspective yaw displacement", "Torso foreshortened"],
-                    geometryMetrics={"shoulderTiltDeg": round(sh_tilt_deg, 1), "foreshorteningRatio": round(ratio_sh, 3)},
-                    rationale=f"Torso foreshortened sideways: shoulder line tilted {sh_tilt_deg:.1f}° with horizontal compression {ratio_sh:.2f}, indicating sideways yaw.",
-                )
-                return True, 0.82, ev
-
-            # D. Deviated orientation relative to calibrated whiteboard (requires non-forward torso)
-            if alignment < 0.15 and ratio_torso < 0.70 and mean_sh_conf >= 0.28:
+            if alignment < 0.15 and ratio_torso < 0.60 and mean_sh_conf >= 0.28:
                 ev = ActivityEvidence(
                     detectorUsed="YOLOv8n-pose + Board Alignment",
-                    observedFeatures=["Body vector perpendicular to whiteboard axis", f"Alignment {alignment:.2f} < 0.15"],
-                    geometryMetrics={"alignmentScore": round(alignment, 3), "boardCenterX": float(board_cx), "boardCenterY": float(board_cy)},
-                    rationale=f"Upper body oriented at angle to whiteboard (alignment {alignment:.2f} < 0.15). Seated turned sideways.",
+                    observedFeatures=[
+                        "Body vector perpendicular to whiteboard axis",
+                        f"Alignment {alignment:.2f} < 0.15",
+                        f"Torso foreshortened ({ratio_torso:.2f})",
+                    ],
+                    geometryMetrics={
+                        "alignmentScore": round(alignment, 3),
+                        "boardCenterX": float(board_cx),
+                        "boardCenterY": float(board_cy),
+                    },
+                    rationale=f"Upper body angled from whiteboard (alignment {alignment:.2f} < 0.15, ratio {ratio_torso:.2f}). Seated turned sideways.",
                 )
-                return True, 0.80, ev
-
-            # E. Substantial Lateral Head Turn toward neighbor (requires strong nose confidence and large offset)
-            if nose and nose_conf >= 0.40 and abs(yaw_offset) >= 0.55 and sh_width_x > 8.0:
-                # If torso is firmly aligned and yaw is moderate (< 0.80), consider it attentive glance
-                if not (alignment >= 0.65 and abs(yaw_offset) < 0.80):
-                    ev = ActivityEvidence(
-                        detectorUsed="YOLOv8n-pose Lateral Head Yaw",
-                        observedFeatures=[f"Head turned sideways ({abs(yaw_offset):.2f}x offset from shoulder midline)"],
-                        geometryMetrics={"yawOffset": round(yaw_offset, 2)},
-                        rationale=f"Head turned sideways ({abs(yaw_offset):.2f}x lateral offset from shoulder midline) toward adjacent desk.",
-                    )
-                    return True, 0.78, ev
-
-        # Case 2: Asymmetric Shoulder Profile View (one shoulder dominant, far shoulder occluded in narrow box)
-        if one_shoulder_vis:
-            bbox_aspect = box.w / max(1.0, box.h)
-            if bbox_aspect <= 0.65:
-                vis_sh_name = "Left" if ls_conf > rs_conf else "Right"
-                ev = ActivityEvidence(
-                    detectorUsed="YOLOv8n-pose Profile Geometry",
-                    observedFeatures=[f"Profile view with dominant {vis_sh_name} shoulder", f"Narrow bbox aspect ratio ({bbox_aspect:.2f})"],
-                    geometryMetrics={"bboxAspect": round(bbox_aspect, 2), "dominantShoulderConf": round(max(ls_conf, rs_conf), 2)},
-                    rationale=f"Profile sitting posture: {vis_sh_name} shoulder dominant ({max(ls_conf, rs_conf):.0%}), far shoulder occluded by torso.",
-                )
-                return True, 0.80, ev
+                return True, 0.78, ev
 
         return False, 0.0, ActivityEvidence()
 
@@ -776,6 +999,7 @@ class ActivityRecognitionService:
         """
         Determines if observable keypoints are genuinely insufficient or degraded,
         warranting a NEEDS_REVIEW flag rather than a definitive activity classification.
+        All geometryMetrics values are strictly floats.
         """
         nose = kp_map.get("nose")
         l_sh = kp_map.get("left_shoulder")
@@ -792,8 +1016,40 @@ class ActivityRecognitionService:
             ev = ActivityEvidence(
                 detectorUsed="YOLOv8n-pose Quality Gate",
                 observedFeatures=["Fewer than 2 reliable upper-body keypoints"],
-                geometryMetrics={"reliableKeypointsCount": len(reliable_upper)},
+                geometryMetrics={"reliableKeypointsCount": float(len(reliable_upper))},
                 rationale="Upper body keypoints heavily occluded or below confidence threshold (insufficient landmarks).",
+            )
+            return True, 0.50, ev
+
+        # Facial keypoints present but low confidence/occluded
+        face_kps = [kp for kp in [nose, kp_map.get("left_eye"), kp_map.get("right_eye")] if kp]
+        face_vis = [kp for kp in face_kps if kp.confidence >= 0.20]
+        if face_kps and len(face_vis) == 0:
+            ev = ActivityEvidence(
+                detectorUsed="YOLOv8n-pose Quality Gate",
+                observedFeatures=["Facial keypoints heavily occluded or low confidence"],
+                geometryMetrics={"reliableUpperCount": float(len(reliable_upper))},
+                rationale="Face heavily occluded or below confidence threshold (insufficient landmarks).",
+            )
+            return True, 0.50, ev
+
+        # Check if head orientation is ambiguous or partially occluded
+        head_fwd, head_sw, head_unc, yaw_score, head_metrics = self._analyze_head_orientation(kp_map, box)
+        if head_unc:
+            ev = ActivityEvidence(
+                detectorUsed="YOLOv8n-pose Quality Gate",
+                observedFeatures=["Head orientation ambiguous or keypoints degraded"],
+                geometryMetrics=head_metrics,
+                rationale="Face partially occluded or keypoints insufficient to determine head orientation reliably.",
+            )
+            return True, 0.50, ev
+
+        if head_fwd is None and len(reliable_upper) <= 3:
+            ev = ActivityEvidence(
+                detectorUsed="YOLOv8n-pose Quality Gate",
+                observedFeatures=["Facial landmarks absent and keypoints limited"],
+                geometryMetrics={"reliableUpperCount": float(len(reliable_upper))},
+                rationale="Face heavily occluded or below confidence threshold (insufficient landmarks).",
             )
             return True, 0.50, ev
 
@@ -802,7 +1058,7 @@ class ActivityRecognitionService:
             ev = ActivityEvidence(
                 detectorUsed="YOLOv8n-pose Quality Gate",
                 observedFeatures=["Low confidence or partially occluded keypoints"],
-                geometryMetrics={"noseConfidence": nose.confidence, "leftShoulderConfidence": l_sh.confidence},
+                geometryMetrics={"noseConfidence": float(nose.confidence), "leftShoulderConfidence": float(l_sh.confidence)},
                 rationale="Keypoints partially occluded or below confidence threshold.",
             )
             return True, 0.50, ev
@@ -853,7 +1109,6 @@ class ActivityRecognitionService:
                 right_facing_left = self._is_facing_left(right_person)
 
                 if left_facing_right and right_facing_left:
-                    # Mutual convergence: both turned to each other
                     metrics = {"peerDistanceDx": round(dx, 1), "peerDistanceDy": round(dy, 1)}
                     candidates[left_person.id] = {"peerId": right_person.id, "metrics": metrics}
                     candidates[right_person.id] = {"peerId": left_person.id, "metrics": metrics}
@@ -868,17 +1123,12 @@ class ActivityRecognitionService:
         nose = kp_map.get("nose")
         l_sh = kp_map.get("left_shoulder")
         r_sh = kp_map.get("right_shoulder")
-        if not (nose and l_sh and r_sh and nose.confidence >= 0.40 and l_sh.confidence >= 0.30 and r_sh.confidence >= 0.30):
+        if not (nose and l_sh and r_sh and nose.confidence >= 0.35 and l_sh.confidence >= 0.25 and r_sh.confidence >= 0.25):
             return False
 
-        # Guard: If student's torso is broadly facing the board, they are not turned to a peer
-        is_fb, align, _ = self._evaluate_facing_board(box, kp_map)
         sh_span = abs(r_sh.x - l_sh.x)
-        if align >= 0.65 and sh_span > 14.0:
-            return False
-
         mid_x = (l_sh.x + r_sh.x) / 2.0
-        min_offset = max(6.0, 0.35 * (sh_span / 2.0))
+        min_offset = max(3.0, 0.30 * (sh_span / 2.0))
         return (nose.x - mid_x) > min_offset
 
     def _is_facing_left(self, box: BoundingBox) -> bool:
@@ -889,17 +1139,12 @@ class ActivityRecognitionService:
         nose = kp_map.get("nose")
         l_sh = kp_map.get("left_shoulder")
         r_sh = kp_map.get("right_shoulder")
-        if not (nose and l_sh and r_sh and nose.confidence >= 0.40 and l_sh.confidence >= 0.30 and r_sh.confidence >= 0.30):
+        if not (nose and l_sh and r_sh and nose.confidence >= 0.35 and l_sh.confidence >= 0.25 and r_sh.confidence >= 0.25):
             return False
 
-        # Guard: If student's torso is broadly facing the board, they are not turned to a peer
-        is_fb, align, _ = self._evaluate_facing_board(box, kp_map)
         sh_span = abs(r_sh.x - l_sh.x)
-        if align >= 0.65 and sh_span > 14.0:
-            return False
-
         mid_x = (l_sh.x + r_sh.x) / 2.0
-        min_offset = max(6.0, 0.35 * (sh_span / 2.0))
+        min_offset = max(3.0, 0.30 * (sh_span / 2.0))
         return (mid_x - nose.x) > min_offset
 
     # ---------------------------------------------------------------------------
@@ -929,47 +1174,71 @@ class ActivityRecognitionService:
         for c, _, _ in recent:
             cand_counts[c] = cand_counts.get(c, 0) + 1
 
-        # Persistence thresholds
-        # HEAD_DOWN_POSTURE: requires at least 6 out of 8 frames
-        # PHONE_VISIBLE: requires at least 2 frames
-        # POSSIBLE_PEER_INTERACTION: requires at least 6 out of 8 frames
-        # HAND_RAISED variants: requires at least 2 frames
+        hand_cands = (ActivityLabel.BOTH_HANDS_RAISED, ActivityLabel.LEFT_HAND_RAISED, ActivityLabel.RIGHT_HAND_RAISED, ActivityLabel.HAND_RAISED)
+        has_hand_raise = any(cand_counts.get(c, 0) >= 2 for c in hand_cands)
+
+        # Count consecutive normal observations at the tail
+        consec_normal = 0
+        for c, _, _ in reversed(buffer.raw_observations):
+            if c == ActivityLabel.NO_FLAG_OBSERVED:
+                consec_normal += 1
+            else:
+                break
 
         target_label = ActivityLabel.NO_FLAG_OBSERVED
         target_conf = latest_conf
 
-        if cand_counts.get(ActivityLabel.PHONE_VISIBLE, 0) >= self.phone_min_frames:
-            target_label = ActivityLabel.PHONE_VISIBLE
-        elif any(c in (ActivityLabel.BOTH_HANDS_RAISED, ActivityLabel.LEFT_HAND_RAISED, ActivityLabel.RIGHT_HAND_RAISED, ActivityLabel.HAND_RAISED) and cand_counts.get(c, 0) >= 2 for c in cand_counts):
-            # Pick dominant hand raise label
-            for hr in (ActivityLabel.BOTH_HANDS_RAISED, ActivityLabel.LEFT_HAND_RAISED, ActivityLabel.RIGHT_HAND_RAISED, ActivityLabel.HAND_RAISED):
+        # 1. Hand raise takes priority
+        if has_hand_raise:
+            for hr in hand_cands:
                 if cand_counts.get(hr, 0) >= 2:
                     target_label = hr
                     break
+        # 2. Phone Visible: requires >= 2 frames in recent window AND current observation actively has phone (or sustained phone)
+        elif cand_counts.get(ActivityLabel.PHONE_VISIBLE, 0) >= self.phone_min_frames and (
+            latest_cand == ActivityLabel.PHONE_VISIBLE or cand_counts.get(ActivityLabel.PHONE_VISIBLE, 0) >= 4
+        ):
+            target_label = ActivityLabel.PHONE_VISIBLE
+        # 3. Head Down: requires >= 6 out of 8 frames
         elif cand_counts.get(ActivityLabel.HEAD_DOWN_POSTURE, 0) >= 6:
             target_label = ActivityLabel.HEAD_DOWN_POSTURE
-        elif cand_counts.get(ActivityLabel.POSSIBLE_PEER_INTERACTION, 0) >= 5:
-            # Require at least 5 out of 8 observations to avoid momentary noise triggers
+        # 4. Turned Sideways / Peer Interaction: requires >= 4 out of 8 frames AND not returned forward for >= 3 consecutive frames
+        elif cand_counts.get(ActivityLabel.POSSIBLE_PEER_INTERACTION, 0) >= 4 and consec_normal < 3:
             if buffer.candidate_peer_start_time is None:
                 buffer.candidate_peer_start_time = max(0.0, current_time - 0.6)
             peer_elapsed = max(0.0, current_time - buffer.candidate_peer_start_time)
 
-            if peer_elapsed >= 0.6 or buffer.current_label == ActivityLabel.POSSIBLE_PEER_INTERACTION:
+            if peer_elapsed >= 0.4 or buffer.current_label == ActivityLabel.POSSIBLE_PEER_INTERACTION:
                 target_label = ActivityLabel.POSSIBLE_PEER_INTERACTION
             else:
                 target_label = buffer.current_label
+        # 5. Needs Review: requires >= 4 frames
         elif cand_counts.get(ActivityLabel.NEEDS_REVIEW, 0) >= 4:
             buffer.candidate_peer_start_time = None
             target_label = ActivityLabel.NEEDS_REVIEW
+        # 6. Default Recovery / Normal Seating (Facing Board)
         else:
             buffer.candidate_peer_start_time = None
-            # Hysteresis: If current state was an alert, recover to NO_FLAG once normal count reaches 3
+            # Hysteresis: If current state was an alert, recover to NO_FLAG once non-alert observations accumulate
             if buffer.current_label != ActivityLabel.NO_FLAG_OBSERVED:
-                normal_count = cand_counts.get(ActivityLabel.NO_FLAG_OBSERVED, 0)
-                if normal_count >= 3:
-                    target_label = ActivityLabel.NO_FLAG_OBSERVED
+                if buffer.current_label == ActivityLabel.PHONE_VISIBLE:
+                    # Clean recovery from PHONE_VISIBLE when phone is no longer observed
+                    if cand_counts.get(ActivityLabel.PHONE_VISIBLE, 0) < 2 or latest_cand != ActivityLabel.PHONE_VISIBLE:
+                        target_label = latest_cand if latest_cand != ActivityLabel.PHONE_VISIBLE else ActivityLabel.NO_FLAG_OBSERVED
+                    else:
+                        target_label = ActivityLabel.PHONE_VISIBLE
+                elif buffer.current_label == ActivityLabel.POSSIBLE_PEER_INTERACTION:
+                    # 1-frame glance back does not lose sideways state; >= 3 consecutive frames recovers to Facing board
+                    if consec_normal >= 3:
+                        target_label = ActivityLabel.NO_FLAG_OBSERVED
+                    else:
+                        target_label = buffer.current_label
                 else:
-                    target_label = buffer.current_label
+                    normal_count = cand_counts.get(ActivityLabel.NO_FLAG_OBSERVED, 0)
+                    if normal_count >= 2 or latest_cand == ActivityLabel.NO_FLAG_OBSERVED:
+                        target_label = ActivityLabel.NO_FLAG_OBSERVED
+                    else:
+                        target_label = buffer.current_label
             else:
                 target_label = ActivityLabel.NO_FLAG_OBSERVED
 

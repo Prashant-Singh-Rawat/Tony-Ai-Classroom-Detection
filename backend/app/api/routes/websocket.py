@@ -84,6 +84,11 @@ async def websocket_detections(websocket: WebSocket) -> None:
             if msg_type == "reset":
                 sess_id = payload.get("sessionId", "sess_live")
                 temporal_tracker.reset_session(session_id=sess_id)
+                try:
+                    from backend.app.services.activity_recognition.service import activity_service
+                    activity_service.track_buffers.clear()
+                except Exception:
+                    pass
                 response_msg = WebSocketDetectionMessage(
                     type="status",
                     sessionId=sess_id,

@@ -34,8 +34,9 @@ TAG_NEEDS_REVIEW = "Needs review"
 COLOR_GREEN = "GREEN"     # Facing board
 COLOR_BLUE = "BLUE"       # Hand raised
 COLOR_RED = "RED"         # Phone visible
-COLOR_ORANGE = "ORANGE"   # Head down, Turned sideways
-COLOR_YELLOW = "YELLOW"   # Needs review
+COLOR_ORANGE = "ORANGE"   # Turned sideways
+COLOR_YELLOW = "YELLOW"   # Head down
+COLOR_GREY = "GREY"       # Needs review
 
 TAG_COLOR_MAP: Dict[str, str] = {
     TAG_FACING_BOARD: COLOR_GREEN,
@@ -44,9 +45,9 @@ TAG_COLOR_MAP: Dict[str, str] = {
     TAG_HAND_RAISED_RIGHT: COLOR_BLUE,
     TAG_HAND_RAISED_BOTH: COLOR_BLUE,
     TAG_PHONE_VISIBLE: COLOR_RED,
-    TAG_HEAD_DOWN: COLOR_ORANGE,
+    TAG_HEAD_DOWN: COLOR_YELLOW,
     TAG_TURNED_SIDEWAYS: COLOR_ORANGE,
-    TAG_NEEDS_REVIEW: COLOR_YELLOW,
+    TAG_NEEDS_REVIEW: COLOR_GREY,
 }
 
 # ---------------------------------------------------------------------------

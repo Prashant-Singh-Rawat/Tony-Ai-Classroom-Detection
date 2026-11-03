@@ -37,6 +37,11 @@ data/processed/**
 data/real/**
 data/synthetic/**
 data/evaluation/**
+data/lecture_exports/**
+data/lecture_thumbnails/**
+!data/lecture_exports/.gitkeep
+!data/lecture_thumbnails/.gitkeep
+
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 !data/real/.gitkeep

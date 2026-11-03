@@ -660,3 +660,153 @@ export interface AnalyticsSessionSummaryData {
 }
 
 
+
+// ---------------------------------------------------------------------------
+// AI Lecture Notes & Video-to-Notes Types
+// ---------------------------------------------------------------------------
+
+export interface TranscriptSegment {
+  start: number
+  end: number
+  text: string
+  confidence?: number
+}
+
+export interface OcrBlock {
+  text: string
+  confidence: number
+  bbox?: number[][]
+}
+
+export interface OcrFrameResult {
+  frame_index: number
+  timestamp_seconds: number
+  timestamp_formatted: string
+  text_content: string
+  text_blocks: OcrBlock[]
+  confidence: number
+  has_math: boolean
+  associated_topic?: string
+}
+
+export interface TopicItem {
+  id: string
+  title: string
+  description: string
+  start_time: number
+  end_time: number
+  start_formatted: string
+  end_formatted: string
+  subtopics: string[]
+  related_transcript_segments: number[]
+  related_ocr_frames: number[]
+}
+
+export interface StudyNotesSections {
+  lecture_title: string
+  subject_and_overview: string
+  introduction: string
+  main_topics: string[]
+  detailed_topic_explanations: Array<{
+    title: string
+    timestamp_range?: string
+    explanation: string
+    key_points?: string[]
+  }>
+  subtopics: Array<{
+    name: string
+    parent_topic?: string
+    details: string
+  }>
+  important_definitions: Array<{
+    term: string
+    definition: string
+  }>
+  important_concepts: Array<{
+    concept: string
+    description: string
+  }>
+  examples: Array<{
+    title: string
+    description: string
+  }>
+  formulas_and_equations: Array<{
+    name: string
+    equation: string
+    notes?: string
+  }>
+  important_points: string[]
+  key_takeaways: string[]
+  quick_revision_notes: string[]
+  important_qa: Array<{
+    question: string
+    answer: string
+  }>
+}
+
+export interface SummaryOptions {
+  complete_summary: string
+  short_summary: string
+  topic_wise_summary: Array<{
+    topic: string
+    summary: string
+  }>
+  quick_revision_sheet: string[]
+}
+
+export interface VideoMetadata {
+  filename: string
+  file_size_bytes?: number
+  file_size_formatted?: string
+  duration_seconds?: number
+  duration_formatted?: string
+  width?: number
+  height?: number
+  resolution?: string
+  fps?: number
+  total_frames?: number
+  has_audio?: boolean
+  audio_sample_rate?: number
+  audio_channels?: number
+}
+
+export interface LectureJobStatus {
+  job_id: string
+  session_id: string
+  status: 'pending' | 'processing' | 'completed' | 'failed'
+  stage_index: number
+  stage_name: string
+  progress_pct: number
+  stage_message: string
+  error_message?: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface LectureJobResults {
+  job_id: string
+  session_id: string
+  status: string
+  filename?: string
+  metadata: VideoMetadata
+  pdf_available?: boolean
+  pdf_filename?: string
+  pdf_download_url?: string
+  pdf_preview_url?: string
+  note_title?: string
+  is_sample_note?: boolean
+  transparency_label?: string
+  transparency_note?: string
+  has_speech?: boolean
+  has_ocr_text?: boolean
+  content_sufficiency?: 'SUFFICIENT' | 'PARTIAL' | 'INSUFFICIENT'
+  content_sufficiency_note?: string
+  transcript_full_text?: string
+  transcript_language?: string
+  transcript_segments?: TranscriptSegment[]
+  ocr_frames?: OcrFrameResult[]
+  topics?: TopicItem[]
+  notes?: StudyNotesSections
+  summaries?: SummaryOptions
+  processing_time_seconds?: number
+}

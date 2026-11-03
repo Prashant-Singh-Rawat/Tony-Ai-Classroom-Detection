@@ -23,6 +23,7 @@ from backend.app.api.routes import (
     websocket_router,
     agents_router,
     tracking_router,
+    lecture_notes_router,
 )
 
 api_router = APIRouter()
@@ -48,6 +49,7 @@ api_router.include_router(tracking_router)
 api_router.include_router(speech_router)
 api_router.include_router(ocr_router)
 api_router.include_router(datasets_router)
+api_router.include_router(lecture_notes_router)
 
 # Autonomous Multi-Agent Software Engineering routes
 api_router.include_router(agents_router)

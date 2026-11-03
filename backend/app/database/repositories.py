@@ -545,3 +545,23 @@ class SettingsRepository:
     def get_all(self) -> List[models.AppSettings]:
         return self.db.query(models.AppSettings).all()
 
+
+# ---------------------------------------------------------------------------
+# Processing Result Repository
+# ---------------------------------------------------------------------------
+
+class ProcessingResultRepository:
+    def __init__(self, db: DBSession) -> None:
+        self.db = db
+
+    def create(self, **kwargs) -> models.ProcessingResult:
+        obj = models.ProcessingResult(**kwargs)
+        self.db.add(obj)
+        self.db.commit()
+        self.db.refresh(obj)
+        return obj
+
+    def get_by_session(self, session_id: str) -> List[models.ProcessingResult]:
+        return self.db.query(models.ProcessingResult).filter(models.ProcessingResult.session_id == session_id).all()
+
+

@@ -107,3 +107,4 @@ To eliminate frame-to-frame label flicker:
 Processed `data/test_classroom.mp4`:
 - Successfully identified 45 frames of individual students sitting sideways or turning towards peers.
 - Category filters (Orange chip: "Turned sideways (possible interaction)") filter strictly to the sideways bounding boxes in real time.
+

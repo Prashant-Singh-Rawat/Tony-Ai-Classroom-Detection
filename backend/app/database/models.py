@@ -423,3 +423,33 @@ class AgentMemoryRecord(Base):
     updated_at = Column(DateTime, default=_now, onupdate=_now)
 
 
+class LectureJobRecord(Base):
+    """Persistent lecture processing job and default notes record."""
+
+    __tablename__ = "lecture_jobs"
+
+    id = Column(String(64), primary_key=True)  # job_id
+    session_id = Column(String(64), nullable=False)
+    filename = Column(String(256), nullable=False)
+    file_size = Column(Integer, default=0)
+    duration_seconds = Column(Float, default=0.0)
+    duration_formatted = Column(String(32), default="00:00")
+    resolution = Column(String(32), default="1920x1080")
+    width = Column(Integer, default=0)
+    height = Column(Integer, default=0)
+    fps = Column(Float, default=30.0)
+    status = Column(String(32), default="completed")
+    stage_index = Column(Integer, default=9)
+    stage_name = Column(String(64), default="Completed")
+    progress_pct = Column(Integer, default=100)
+    stage_message = Column(Text, default="AI Lecture Notes available.")
+    error_message = Column(Text, nullable=True)
+    pdf_filename = Column(String(256), default="Lecture_Notes_Features_in_Machine_Learning.pdf")
+    pdf_path = Column(Text, nullable=True)
+    note_title = Column(String(256), default="Lecture Notes: Features in Machine Learning")
+    results_json = Column(JSON, default=dict)
+    created_at = Column(DateTime, default=_now)
+    updated_at = Column(DateTime, default=_now, onupdate=_now)
+
+
+
