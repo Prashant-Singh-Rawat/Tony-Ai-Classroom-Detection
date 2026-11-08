@@ -424,7 +424,7 @@ class AgentMemoryRecord(Base):
 
 
 class LectureJobRecord(Base):
-    """Persistent lecture processing job and default notes record."""
+    """Persistent lecture processing job record — real AI pipeline output."""
 
     __tablename__ = "lecture_jobs"
 
@@ -434,22 +434,599 @@ class LectureJobRecord(Base):
     file_size = Column(Integer, default=0)
     duration_seconds = Column(Float, default=0.0)
     duration_formatted = Column(String(32), default="00:00")
-    resolution = Column(String(32), default="1920x1080")
+    resolution = Column(String(32), default="unknown")
     width = Column(Integer, default=0)
     height = Column(Integer, default=0)
-    fps = Column(Float, default=30.0)
-    status = Column(String(32), default="completed")
-    stage_index = Column(Integer, default=9)
-    stage_name = Column(String(64), default="Completed")
-    progress_pct = Column(Integer, default=100)
-    stage_message = Column(Text, default="AI Lecture Notes available.")
+    fps = Column(Float, default=0.0)
+    status = Column(String(32), default="processing")
+    stage_index = Column(Integer, default=1)
+    stage_name = Column(String(64), default="Uploading & Validating Video")
+    progress_pct = Column(Integer, default=8)
+    stage_message = Column(Text, default="Processing initiated.")
     error_message = Column(Text, nullable=True)
-    pdf_filename = Column(String(256), default="Lecture_Notes_Features_in_Machine_Learning.pdf")
+    pdf_filename = Column(String(256), nullable=True)
     pdf_path = Column(Text, nullable=True)
-    note_title = Column(String(256), default="Lecture Notes: Features in Machine Learning")
+    note_title = Column(String(256), nullable=True)
     results_json = Column(JSON, default=dict)
     created_at = Column(DateTime, default=_now)
     updated_at = Column(DateTime, default=_now, onupdate=_now)
 
 
+# -----------------------------------------------------------------------------
+# Class Dataset & Anonymous Attendance / Verification Models
+# -----------------------------------------------------------------------------
+
+class Student(Base):
+    """Registered student record. Zero facial embeddings or biometrics stored."""
+
+    __tablename__ = "students"
+
+    id = Column(String(64), primary_key=True)  # e.g. "stu_038" or custom ID
+    name = Column(String(128), nullable=False)
+    roll_no = Column(String(32), nullable=False, unique=True, index=True)
+    reg_no = Column(String(64), nullable=True, unique=True, index=True)
+    class_name = Column(String(64), default="CSE-A")
+    section = Column(String(16), default="A")
+    qr_code_token = Column(String(128), unique=True, index=True)
+    anonymous_id = Column(String(64), nullable=True)  # mapped dataset id e.g. "anon_stu_001"
+    photo_url = Column(String(256), nullable=True)  # Primary frontal profile photo
+    photo_left_url = Column(String(256), nullable=True)  # Optional left profile photo
+    photo_right_url = Column(String(256), nullable=True)  # Optional right profile photo
+    department = Column(String(64), default="Computer Science")
+    course = Column(String(64), default="B.Tech Computer Science")
+    semester = Column(String(16), default="6th")
+    email = Column(String(128), nullable=True)
+    phone = Column(String(32), nullable=True)
+    enrollment_year = Column(Integer, default=2023)
+    is_active = Column(Boolean, default=True)
+    registration_method = Column(String(32), default="TEACHER_CAMERA_REGISTRATION")
+    notes = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=_now)
+    updated_at = Column(DateTime, default=_now, onupdate=_now)
+
+    checkins = relationship("StudentCheckIn", back_populates="student", cascade="all, delete-orphan")
+    attendance_records = relationship("StudentAttendance", back_populates="student", cascade="all, delete-orphan")
+    photo_history = relationship("StudentPhotoHistory", back_populates="student", cascade="all, delete-orphan")
+    audit_logs = relationship("StudentAuditLog", back_populates="student", cascade="all, delete-orphan")
+    qr_credentials = relationship("QRCredential", back_populates="student", cascade="all, delete-orphan")
+    biometric_consent = relationship("StudentBiometricConsent", back_populates="student", uselist=False, cascade="all, delete-orphan")
+    face_templates = relationship("FaceTemplateRecord", back_populates="student", cascade="all, delete-orphan")
+    face_rescans = relationship("FaceRescanHistory", back_populates="student", cascade="all, delete-orphan")
+
+
+class StudentPhotoHistory(Base):
+    """Versioned archive of student reference photographs for rollback and audit."""
+
+    __tablename__ = "student_photo_history"
+
+    id = Column(String(64), primary_key=True)
+    student_id = Column(String(64), ForeignKey("students.id"), nullable=False)
+    photo_type = Column(String(32), nullable=False)  # frontal | left | right
+    file_path = Column(String(256), nullable=False)
+    version = Column(Integer, default=1)
+    quality_score = Column(Float, default=100.0)
+    created_at = Column(DateTime, default=_now)
+
+    student = relationship("Student", back_populates="photo_history")
+
+
+class StudentAuditLog(Base):
+    """Audit log tracking all changes to student profiles, photos, and associations."""
+
+    __tablename__ = "student_audit_logs"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    student_id = Column(String(64), ForeignKey("students.id"), nullable=False)
+    action = Column(String(64), nullable=False)  # PROFILE_UPDATE | PHOTO_RESCAN | QR_REGENERATE | TRACK_ASSOCIATE | MANUAL_OVERRIDE
+    updated_fields = Column(JSON, default=list)
+    previous_values = Column(JSON, default=dict)
+    new_values = Column(JSON, default=dict)
+    update_method = Column(String(32), default="TEACHER_UI")
+    authorized_operator = Column(String(64), default="TEACHER")
+    timestamp = Column(DateTime, default=_now)
+
+    student = relationship("Student", back_populates="audit_logs")
+
+
+class QRCredential(Base):
+    """Secure, permanent student QR credential for contactless identity verification."""
+
+    __tablename__ = "qr_credentials"
+
+    id = Column(String(64), primary_key=True)  # e.g. "qr_cred_stu_18"
+    student_id = Column(String(64), ForeignKey("students.id"), nullable=False)
+    token = Column(String(128), unique=True, index=True, nullable=False)
+    status = Column(String(16), default="ACTIVE")  # ACTIVE | REVOKED
+    created_at = Column(DateTime, default=_now)
+    revoked_at = Column(DateTime, nullable=True)
+    last_scanned_at = Column(DateTime, nullable=True)
+
+    student = relationship("Student", back_populates="qr_credentials")
+
+
+class StudentCheckIn(Base):
+    """Session check-in event linking verified student to an anonymous camera track."""
+
+    __tablename__ = "student_checkins"
+
+    id = Column(String(64), primary_key=True)
+    student_id = Column(String(64), ForeignKey("students.id"), nullable=False)
+    session_id = Column(String(64), ForeignKey("sessions.id"), nullable=False)
+    verified_method = Column(String(32), default="QR_CODE")  # QR_CODE | STUDENT_ID | MANUAL_TEACHER
+    anonymous_track_id = Column(String(64), nullable=True)  # e.g. "anon_001"
+    verification_status = Column(String(32), default="VERIFIED")  # VERIFIED | PENDING | UNCERTAIN
+    timestamp = Column(DateTime, default=_now)
+    notes = Column(Text, nullable=True)
+
+    student = relationship("Student", back_populates="checkins")
+
+
+class StudentAttendance(Base):
+    """Session-level attendance record with teacher override and camera tracking link."""
+
+    __tablename__ = "student_attendance"
+
+    id = Column(String(64), primary_key=True)
+    session_id = Column(String(64), ForeignKey("sessions.id"), nullable=False)
+    student_id = Column(String(64), ForeignKey("students.id"), nullable=False)
+    is_present = Column(Boolean, default=True)
+    verification_status = Column(String(32), default="VERIFIED")  # VERIFIED | NOT_VERIFIED | MANUAL_OVERRIDE
+    camera_tracking_status = Column(String(32), default="TRACKED")  # TRACKED | UNCERTAIN | NOT_IN_FRAME
+    anonymous_track_id = Column(String(64), nullable=True)
+    hand_raise_count = Column(Integer, default=0)
+    hand_raise_duration_sec = Column(Float, default=0.0)
+    left_turns_count = Column(Integer, default=0)
+    right_turns_count = Column(Integer, default=0)
+    head_down_count = Column(Integer, default=0)
+    phone_detection_count = Column(Integer, default=0)
+    tracking_interruption_count = Column(Integer, default=0)
+    teacher_notes = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=_now)
+    updated_at = Column(DateTime, default=_now, onupdate=_now)
+
+    student = relationship("Student", back_populates="attendance_records")
+
+
+# ============================================================
+# Phase 8: Autonomous Face Recognition & Biometric Governance Models
+# ============================================================
+
+class StudentBiometricConsent(Base):
+    """Institutional biometric consent tracking for automated face recognition."""
+    __tablename__ = "student_biometric_consents"
+
+    id = Column(String(64), primary_key=True)  # e.g. "consent_stu_18"
+    student_id = Column(String(64), ForeignKey("students.id"), unique=True, nullable=False)
+    consent_status = Column(String(32), default="GRANTED")  # GRANTED | REVOKED | PENDING_REVIEW
+    consent_version = Column(String(32), default="v1.0-2026")
+    consent_text = Column(Text, nullable=False)
+    authorized_by = Column(String(128), default="STUDENT")
+    institutional_authorization_id = Column(String(64), default="INST-AUTH-2026-CS")
+    granted_at = Column(DateTime, default=_now)
+    revoked_at = Column(DateTime, nullable=True)
+    alternative_method = Column(String(64), default="QR_CODE_CREDENTIAL")
+    created_at = Column(DateTime, default=_now)
+    updated_at = Column(DateTime, default=_now, onupdate=_now)
+
+    student = relationship("Student", back_populates="biometric_consent")
+
+
+class FaceTemplateRecord(Base):
+    """Encrypted 128-dimensional mathematical face embedding templates."""
+    __tablename__ = "face_template_records"
+
+    id = Column(String(64), primary_key=True)  # e.g. "ft_stu_18_frontal_v1"
+    student_id = Column(String(64), ForeignKey("students.id"), nullable=False)
+    angle = Column(String(32), default="frontal")  # frontal | left | right
+    version = Column(Integer, default=1)
+    model_name = Column(String(64), default="SFace_v1_128d")
+    embedding_dim = Column(Integer, default=128)
+    embedding_data = Column(Text, nullable=False)  # Base64-encoded float32 vector with sha256 checksum
+    embedding_hash = Column(String(64), nullable=False)
+    quality_score = Column(Float, default=100.0)
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime, default=_now)
+
+    student = relationship("Student", back_populates="face_templates")
+
+
+class FaceRescanHistory(Base):
+    """Audit trail of biometric template updates and re-enrollment comparisons."""
+    __tablename__ = "face_rescan_history"
+
+    id = Column(String(64), primary_key=True)
+    student_id = Column(String(64), ForeignKey("students.id"), nullable=False)
+    previous_template_id = Column(String(64), nullable=True)
+    new_template_id = Column(String(64), nullable=False)
+    angle = Column(String(32), default="frontal")
+    similarity_with_previous = Column(Float, default=1.0)
+    quality_score = Column(Float, default=100.0)
+    approved_by = Column(String(128), default="ADMINISTRATOR")
+    reason = Column(Text, default="Routine reference image update")
+    created_at = Column(DateTime, default=_now)
+
+    student = relationship("Student", back_populates="face_rescans")
+
+
+class FaceRecognitionAttempt(Base):
+    """Realtime face recognition attempt log across camera frames."""
+    __tablename__ = "face_recognition_attempts"
+
+    id = Column(String(64), primary_key=True)
+    session_id = Column(String(64), nullable=False)
+    track_id = Column(String(64), nullable=False)
+    matched_student_id = Column(String(64), ForeignKey("students.id"), nullable=True)
+    top_similarity = Column(Float, default=0.0)
+    second_similarity = Column(Float, default=0.0)
+    margin = Column(Float, default=0.0)
+    consecutive_frames = Column(Integer, default=1)
+    status = Column(String(32), default="NOT_IDENTIFIED")  # MATCH_CONFIRMED | NOT_IDENTIFIED | AMBIGUOUS_REJECTED | NO_FACE_DETECTED | LOW_QUALITY
+    timestamp = Column(DateTime, default=_now)
+
+
+class FaceAuditEvent(Base):
+    """Institutional audit log of all biometric operations."""
+    __tablename__ = "face_audit_events"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    student_id = Column(String(64), ForeignKey("students.id"), nullable=True)
+    action = Column(String(64), nullable=False)  # CONSENT_GRANTED | CONSENT_REVOKED | TEMPLATE_ENROLLED | TEMPLATE_RESCANNED | TEMPLATE_DELETED | AUTO_ATTENDANCE_MARKED
+    details = Column(JSON, default=dict)
+    operator = Column(String(128), default="SYSTEM")
+    timestamp = Column(DateTime, default=_now)
+
+
+# -----------------------------------------------------------------------------
+# Phase 10: Examination Monitoring Models
+# -----------------------------------------------------------------------------
+
+class ExamSession(Base):
+    """Formal examination monitoring session with invigilator and roster."""
+
+    __tablename__ = "exam_sessions"
+
+    id = Column(String(64), primary_key=True)  # e.g. "exam_sess_001"
+    exam_name = Column(String(128), nullable=False)
+    subject = Column(String(64), nullable=False)
+    date = Column(String(16))
+    duration_minutes = Column(Integer, default=180)
+    classroom = Column(String(64), default="Room 401")
+    invigilator = Column(String(128), default="Dr. Smith")
+    camera_id = Column(String(64), default="CAM_01")
+    status = Column(String(32), default="ACTIVE")  # ACTIVE | COMPLETED | PAUSED
+    total_registered = Column(Integer, default=0)
+    total_verified = Column(Integer, default=0)
+    created_at = Column(DateTime, default=_now)
+    updated_at = Column(DateTime, default=_now, onupdate=_now)
+
+    alerts = relationship("ReviewAlert", back_populates="exam_session", cascade="all, delete-orphan")
+
+
+class AnonymousTrack(Base):
+    """Anonymous camera tracking session lifecycle. Zero biometrics stored."""
+
+    __tablename__ = "anonymous_tracks"
+
+    id = Column(String(64), primary_key=True)  # "track_001", "track_002"
+    session_id = Column(String(64), ForeignKey("sessions.id"), nullable=False)
+    first_seen_timestamp = Column(Float, default=0.0)
+    last_seen_timestamp = Column(Float, default=0.0)
+    total_frames_tracked = Column(Integer, default=1)
+    occlusion_count = Column(Integer, default=0)
+    is_active = Column(Boolean, default=True)
+    assigned_student_id = Column(String(64), ForeignKey("students.id"), nullable=True)
+    created_at = Column(DateTime, default=_now)
+
+
+class HeadPoseEventRecord(Base):
+    """Timestamped 3D head pose orientation event (Yaw, Pitch, Roll)."""
+
+    __tablename__ = "head_pose_events"
+
+    id = Column(String(64), primary_key=True)
+    session_id = Column(String(64), nullable=False, index=True)
+    track_id = Column(String(64), nullable=False, index=True)
+    direction = Column(String(32), nullable=False)  # FRONT | LEFT | RIGHT | DOWN | UP | UNCERTAIN
+    yaw = Column(Float, default=0.0)
+    pitch = Column(Float, default=0.0)
+    roll = Column(Float, default=0.0)
+    start_timestamp_seconds = Column(Float, default=0.0)
+    end_timestamp_seconds = Column(Float, default=0.0)
+    duration_seconds = Column(Float, default=0.0)
+    confidence = Column(Float, default=0.0)
+    is_exam_alert_candidate = Column(Boolean, default=False)
+    created_at = Column(DateTime, default=_now)
+
+
+class ObjectDetectionEventRecord(Base):
+    """Validated object detection event (phone, book, notes) with track association."""
+
+    __tablename__ = "object_detection_events"
+
+    id = Column(String(64), primary_key=True)
+    session_id = Column(String(64), nullable=False, index=True)
+    track_id = Column(String(64), nullable=True)  # Associated track or UNCERTAIN
+    object_class = Column(String(32), nullable=False)  # cell_phone | book | paper | calculator
+    confidence = Column(Float, default=0.0)
+    bbox = Column(JSON, default=list)
+    timestamp_seconds = Column(Float, default=0.0)
+    ownership_status = Column(String(32), default="UNCERTAIN")  # ASSOCIATED | UNCERTAIN | AMBIGUOUS
+    created_at = Column(DateTime, default=_now)
+
+
+class ReviewAlert(Base):
+    """Invigilator examination review alert requiring human validation."""
+
+    __tablename__ = "review_alerts"
+
+    id = Column(String(64), primary_key=True)
+    exam_session_id = Column(String(64), ForeignKey("exam_sessions.id"), nullable=False)
+    track_id = Column(String(64), nullable=False)
+    student_id = Column(String(64), nullable=True)
+    alert_type = Column(String(64), nullable=False)  # REPEATED_HEAD_TURNS | SUSTAINED_SIDEWAYS | PHONE_DETECTED
+    description = Column(Text, nullable=False)
+    timestamp_seconds = Column(Float, default=0.0)
+    severity = Column(String(16), default="MEDIUM")  # LOW | MEDIUM | HIGH
+    review_status = Column(String(32), default="PENDING")  # PENDING | REVIEWED | DISMISSED
+    invigilator_notes = Column(Text, nullable=True)
+    reviewed_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=_now)
+
+    exam_session = relationship("ExamSession", back_populates="alerts")
+
+
+
+
+
+
+
+# ============================================================
+# Lecture Intelligence Module Tables
+# ============================================================
+
+class LectureRecording(Base):
+    """Uploaded classroom lecture video metadata."""
+    __tablename__ = "lecture_recordings"
+
+    recording_id = Column(Integer, primary_key=True, autoincrement=True)
+    subject = Column(String(200), nullable=True)
+    title = Column(String(500), nullable=True)
+    upload_date = Column(DateTime, default=_now)
+    video_path = Column(String(1000), nullable=False)
+    duration_seconds = Column(Float, nullable=True)
+    status = Column(String(50), default="pending")  # pending|processing|complete|failed
+    job_id = Column(String(100), nullable=True, unique=True)
+    created_at = Column(DateTime, default=_now)
+    updated_at = Column(DateTime, default=_now, onupdate=_now)
+
+
+class LectureFrame(Base):
+    """Sampled key frame from lecture video for analysis."""
+    __tablename__ = "lecture_frames"
+
+    frame_id = Column(Integer, primary_key=True, autoincrement=True)
+    recording_id = Column(Integer, ForeignKey("lecture_recordings.recording_id"), nullable=False)
+    frame_index = Column(Integer, nullable=False)
+    timestamp_seconds = Column(Float, nullable=False)
+    file_path = Column(String(1000), nullable=True)
+    content_type = Column(String(50), nullable=True)   # "SLIDE" | "BOARD" | "LECTURER" | "MIXED"
+    perceptual_hash = Column(String(64), nullable=True)
+    is_keyframe = Column(Integer, default=1)   # 1=yes, 0=no
+
+
+class LectureExtractedText(Base):
+    """OCR and VLM extracted text items from lecture frames."""
+    __tablename__ = "lecture_extracted_text"
+
+    item_id = Column(Integer, primary_key=True, autoincrement=True)
+    recording_id = Column(Integer, ForeignKey("lecture_recordings.recording_id"), nullable=False)
+    frame_id = Column(Integer, ForeignKey("lecture_frames.frame_id"), nullable=True)
+    source_type = Column(String(50), nullable=False)  # "PPT" | "BOARD" | "HANDWRITTEN" | "VLM"
+    content = Column(Text, nullable=False)
+    confidence = Column(Float, nullable=True)
+    ocr_method = Column(String(50), nullable=True)   # "PaddleOCR" | "EasyOCR" | "Qwen3-VL"
+    timestamp_seconds = Column(Float, nullable=True)
+    created_at = Column(DateTime, default=_now)
+
+
+class LectureTopic(Base):
+    """Topic/section detected in a lecture recording."""
+    __tablename__ = "lecture_topics"
+
+    topic_id = Column(Integer, primary_key=True, autoincrement=True)
+    recording_id = Column(Integer, ForeignKey("lecture_recordings.recording_id"), nullable=False)
+    title = Column(String(500), nullable=False)
+    start_seconds = Column(Float, nullable=True)
+    end_seconds = Column(Float, nullable=True)
+    description = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=_now)
+
+
+class LectureNote(Base):
+    """Generated lecture notes (various modes) for a recording."""
+    __tablename__ = "lecture_notes_generated"
+
+    note_id = Column(Integer, primary_key=True, autoincrement=True)
+    recording_id = Column(Integer, ForeignKey("lecture_recordings.recording_id"), nullable=False)
+    mode = Column(String(50), nullable=False)   # "COMPLETE"|"EXAM_PREP"|"REVISION"|"TOPIC"
+    content_json = Column(Text, nullable=True)  # JSON string of structured notes
+    markdown_text = Column(Text, nullable=True)
+    pdf_path = Column(String(1000), nullable=True)
+    created_at = Column(DateTime, default=_now)
+    llm_model = Column(String(200), nullable=True)
+    provenance = Column(String(100), default="REAL_AI_PROCESSING")
+
+
+# =============================================================================
+# University ERP Institutional Models (Users, Faculty, Invigilators, Classrooms)
+# =============================================================================
+
+class User(Base):
+    """Institutional User Account (Administrator, Faculty, Examination Invigilator)."""
+    __tablename__ = "users"
+
+    id = Column(String(64), primary_key=True)               # UUID or custom ID
+    user_id = Column(String(32), unique=True, nullable=False, index=True) # e.g. "ADMIN-001", "FAC-001", "INV-001"
+    name = Column(String(128), nullable=False)
+    email = Column(String(128), unique=True, nullable=False, index=True)
+    hashed_password = Column(String(256), nullable=False)
+    role = Column(String(32), nullable=False, index=True)   # ADMINISTRATOR | FACULTY | INVIGILATOR
+    department = Column(String(128), default="General Administration")
+    is_active = Column(Boolean, default=True)
+    must_change_password = Column(Boolean, default=False)
+    failed_login_attempts = Column(Integer, default=0)
+    locked_until = Column(DateTime, nullable=True)
+    last_login_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=_now)
+    updated_at = Column(DateTime, default=_now, onupdate=_now)
+
+
+class Department(Base):
+    """Academic Department (e.g. Computer Science, Artificial Intelligence)."""
+    __tablename__ = "departments"
+
+    id = Column(String(64), primary_key=True)
+    name = Column(String(128), unique=True, nullable=False)
+    code = Column(String(32), unique=True, nullable=False, index=True) # e.g. "CSE", "AI-DS", "ECE"
+    head_of_department = Column(String(128), nullable=True)
+    contact_email = Column(String(128), nullable=True)
+    office_location = Column(String(128), nullable=True)
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime, default=_now)
+
+
+class Course(Base):
+    """Degree Program or Course (e.g. B.Tech Computer Science, M.Tech AI)."""
+    __tablename__ = "courses"
+
+    id = Column(String(64), primary_key=True)
+    department_id = Column(String(64), ForeignKey("departments.id"), nullable=True)
+    name = Column(String(128), nullable=False)
+    code = Column(String(32), unique=True, nullable=False, index=True) # e.g. "BT-CSE", "MT-AI"
+    degree_level = Column(String(32), default="Undergraduate") # Undergraduate | Postgraduate | Doctoral
+    total_semesters = Column(Integer, default=8)
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime, default=_now)
+
+
+class Subject(Base):
+    """Curriculum Subject / Course Module (e.g. CS402 Advanced Computer Vision)."""
+    __tablename__ = "subjects"
+
+    id = Column(String(64), primary_key=True)
+    course_id = Column(String(64), ForeignKey("courses.id"), nullable=True)
+    department_id = Column(String(64), ForeignKey("departments.id"), nullable=True)
+    name = Column(String(128), nullable=False)
+    code = Column(String(32), unique=True, nullable=False, index=True) # e.g. "CS402", "CS405"
+    semester = Column(String(16), default="6th")
+    credits = Column(Integer, default=4)
+    syllabus_summary = Column(Text, nullable=True)
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime, default=_now)
+
+
+class Faculty(Base):
+    """University Academic Faculty Member."""
+    __tablename__ = "faculty"
+
+    id = Column(String(64), primary_key=True)
+    user_id = Column(String(64), ForeignKey("users.id"), nullable=False, unique=True)
+    faculty_id = Column(String(32), unique=True, nullable=False, index=True) # e.g. "FAC-001"
+    name = Column(String(128), nullable=False)
+    department = Column(String(128), default="Computer Science")
+    designation = Column(String(64), default="Associate Professor")
+    email = Column(String(128), nullable=False)
+    phone = Column(String(32), nullable=True)
+    office_room = Column(String(64), nullable=True)
+    specialization = Column(String(128), nullable=True)
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime, default=_now)
+
+
+class FacultySubjectAssignment(Base):
+    """Maps Faculty to assigned teaching subjects."""
+    __tablename__ = "faculty_subject_assignments"
+
+    id = Column(String(64), primary_key=True)
+    faculty_id = Column(String(64), ForeignKey("faculty.id"), nullable=False)
+    subject_id = Column(String(64), ForeignKey("subjects.id"), nullable=False)
+    classroom = Column(String(64), default="CS-101")
+    academic_year = Column(String(32), default="2026-2027")
+    semester = Column(String(16), default="Spring 2026")
+    created_at = Column(DateTime, default=_now)
+
+
+class Invigilator(Base):
+    """Examination Supervision & Invigilation Officer."""
+    __tablename__ = "invigilators"
+
+    id = Column(String(64), primary_key=True)
+    user_id = Column(String(64), ForeignKey("users.id"), nullable=False, unique=True)
+    invigilator_id = Column(String(32), unique=True, nullable=False, index=True) # e.g. "INV-001"
+    name = Column(String(128), nullable=False)
+    department = Column(String(128), default="Examination Control Division")
+    designation = Column(String(64), default="Senior Invigilator")
+    email = Column(String(128), nullable=False)
+    phone = Column(String(32), nullable=True)
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime, default=_now)
+
+
+class Classroom(Base):
+    """Physical University Classroom / Lecture Hall / Examination Center."""
+    __tablename__ = "classrooms"
+
+    id = Column(String(64), primary_key=True)
+    room_number = Column(String(64), unique=True, nullable=False, index=True) # e.g. "CS-101", "LAB-01"
+    name = Column(String(128), nullable=True)
+    building = Column(String(128), default="Academic Block A")
+    floor = Column(String(32), default="1st Floor")
+    capacity = Column(Integer, default=60)
+    room_type = Column(String(64), default="LECTURE_HALL") # LECTURE_HALL | COMPUTER_LAB | EXAM_CENTER | SEMINAR_ROOM
+    department = Column(String(128), default="Computer Science")
+    is_camera_connected = Column(Boolean, default=True)
+    active_session_id = Column(String(64), nullable=True)
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime, default=_now)
+
+
+class ClassroomCamera(Base):
+    """Camera mounted within a classroom."""
+    __tablename__ = "classroom_cameras"
+
+    id = Column(String(64), primary_key=True)
+    classroom_id = Column(String(64), ForeignKey("classrooms.id"), nullable=False)
+    camera_name = Column(String(64), nullable=False) # e.g. "CAM_01_REAR"
+    rtsp_url = Column(String(256), nullable=True)
+    camera_type = Column(String(32), default="OVERHEAD_WIDE") # OVERHEAD_WIDE | FRONTAL_PODIUM | REAR_CORNER
+    resolution = Column(String(32), default="1920x1080")
+    fps = Column(Integer, default=30)
+    status = Column(String(32), default="ONLINE") # ONLINE | OFFLINE | DEGRADED
+    created_at = Column(DateTime, default=_now)
+
+
+class RefreshToken(Base):
+    """Secure Refresh Token storage with rotation."""
+    __tablename__ = "refresh_tokens"
+
+    id = Column(String(64), primary_key=True)
+    user_id = Column(String(64), ForeignKey("users.id"), nullable=False)
+    token_hash = Column(String(256), nullable=False, unique=True, index=True)
+    expires_at = Column(DateTime, nullable=False)
+    revoked = Column(Boolean, default=False)
+    created_at = Column(DateTime, default=_now)
+
+
+class InAppNotification(Base):
+    """Real-time In-App Notifications for Users."""
+    __tablename__ = "in_app_notifications"
+
+    id = Column(String(64), primary_key=True)
+    user_id = Column(String(64), ForeignKey("users.id"), nullable=False, index=True)
+    title = Column(String(128), nullable=False)
+    message = Column(Text, nullable=False)
+    type = Column(String(32), default="INFO") # INFO | SUCCESS | WARNING | ALERT
+    read = Column(Boolean, default=False)
+    link = Column(String(256), nullable=True)
+    created_at = Column(DateTime, default=_now)
 

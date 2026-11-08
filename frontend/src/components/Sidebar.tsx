@@ -1,157 +1,188 @@
 // frontend/src/components/Sidebar.tsx
+// Professional University ERP Role-Based Sidebar Navigation
 import React from 'react'
 import { NavLink } from 'react-router-dom'
 import {
   LayoutDashboard,
+  Users,
   Video,
-  BarChart3,
-  Brain,
-  MessageSquareCode,
+  UserCheck,
+  Building2,
+  BookMarked,
+  School,
+  ClipboardList,
+  BookOpen,
   FileSpreadsheet,
   Settings,
-  ShieldCheck,
   GraduationCap,
-  Database,
-  Bot,
-  ExternalLink,
-  BookOpen,
+  ChevronLeft,
+  ChevronRight,
+  ShieldCheck,
+  Clock,
+  AlertTriangle,
+  User,
 } from 'lucide-react'
+import { useAuth, type UserRole } from '../context/AuthContext'
 
 interface SidebarProps {
   collapsed?: boolean
+  onToggleCollapse?: () => void
 }
 
-export const Sidebar: React.FC<SidebarProps> = () => {
-  const showDevTools = import.meta.env.VITE_SHOW_DEV_TOOLS === 'true'
+interface NavItem {
+  to: string
+  label: string
+  icon: React.ComponentType<{ className?: string }>
+}
 
-  const primaryNav = [
-    { to: '/dashboard', label: 'Overview', icon: LayoutDashboard },
-    { to: '/live', label: 'Live Classroom', icon: Video },
-    { to: '/analytics', label: 'Analytics', icon: BarChart3 },
-    { to: '/intelligence', label: 'Lecture Intelligence', icon: Brain },
-    { to: '/lecture-notes', label: 'Lecture Notes', icon: BookOpen },
-    { to: '/ask', label: 'Ask ClassVision', icon: MessageSquareCode },
-    { to: '/reports', label: 'Reports', icon: FileSpreadsheet },
-    { to: '/settings', label: 'Settings', icon: Settings },
-  ]
+export const Sidebar: React.FC<SidebarProps> = ({
+  collapsed = false,
+  onToggleCollapse,
+}) => {
+  const { user } = useAuth()
+  const role: UserRole = user?.role || 'ADMINISTRATOR'
 
-  const devNav = [
-    { to: '/dev/agents', label: 'Agent Command Center', icon: Bot },
-    { to: '/dev/model-status', label: 'Data & Model Status', icon: Database },
-  ]
+  const getNavItemsForRole = (): NavItem[] => {
+    if (role === 'FACULTY') {
+      return [
+        { to: '/faculty', label: 'Dashboard', icon: LayoutDashboard },
+        { to: '/faculty/subjects', label: 'My Subjects', icon: BookMarked },
+        { to: '/live', label: 'Live Classroom', icon: Video },
+        { to: '/attendance', label: 'Attendance', icon: UserCheck },
+        { to: '/lecture-notes', label: 'Lecture Notes', icon: BookOpen },
+        { to: '/students', label: 'My Students', icon: Users },
+        { to: '/reports', label: 'Reports', icon: FileSpreadsheet },
+        { to: '/settings', label: 'My Profile', icon: User },
+      ]
+    } else if (role === 'INVIGILATOR') {
+      return [
+        { to: '/invigilator', label: 'Dashboard', icon: LayoutDashboard },
+        { to: '/invigilator/halls', label: 'Assigned Exams', icon: School },
+        { to: '/exam-monitoring', label: 'Live Monitoring', icon: Video },
+        { to: '/invigilator/verify', label: 'Candidate Verification', icon: UserCheck },
+        { to: '/invigilator/events', label: 'Detection Events', icon: AlertTriangle },
+        { to: '/invigilator/review', label: 'Review Queue', icon: ClipboardList },
+        { to: '/reports', label: 'Reports', icon: FileSpreadsheet },
+        { to: '/settings', label: 'My Profile', icon: User },
+      ]
+    } else {
+      // ADMINISTRATOR
+      return [
+        { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+        { to: '/students', label: 'Student Management', icon: Users },
+        { to: '/admin/faculty', label: 'Faculty Management', icon: UserCheck },
+        { to: '/admin/invigilators', label: 'Invigilator Management', icon: ShieldCheck },
+        { to: '/admin/departments', label: 'Department & Courses', icon: Building2 },
+        { to: '/admin/classrooms', label: 'Classroom Management', icon: School },
+        { to: '/attendance', label: 'Attendance', icon: UserCheck },
+        { to: '/exam-monitoring', label: 'Examination', icon: ClipboardList },
+        { to: '/lecture-notes', label: 'Lecture Notes', icon: BookOpen },
+        { to: '/reports', label: 'Reports & Analytics', icon: FileSpreadsheet },
+        { to: '/settings', label: 'System Settings', icon: Settings },
+      ]
+    }
+  }
+
+  const navItems = getNavItemsForRole()
+
+  const getPortalLabel = () => {
+    switch (role) {
+      case 'FACULTY':
+        return 'Faculty Portal'
+      case 'INVIGILATOR':
+        return 'Invigilator Portal'
+      default:
+        return 'Administrator'
+    }
+  }
+
+  const getPortalSubLabel = () => {
+    switch (role) {
+      case 'FACULTY':
+        return 'Teaching & Lecture Tools'
+      case 'INVIGILATOR':
+        return 'Examination Supervision'
+      default:
+        return 'University Platform'
+    }
+  }
 
   return (
-    <aside className="w-64 flex-shrink-0 flex flex-col justify-between border-r border-slate-200 bg-white text-slate-700 select-none">
-      <div className="flex flex-col flex-1 overflow-y-auto">
-        {/* Brand header */}
-        <div className="flex items-center gap-3 px-5 py-5 border-b border-slate-100">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white shadow-xs">
+    <aside
+      className={`relative flex flex-col border-r border-[#E2E8F0] bg-white transition-all duration-200 select-none z-20 ${
+        collapsed ? 'w-16' : 'w-64'
+      }`}
+    >
+      {/* ─── Header Branding ───────────────────────────────────────────── */}
+      <div className="h-16 flex items-center justify-between px-4 border-b border-[#E2E8F0] bg-white">
+        <div className="flex items-center gap-3 overflow-hidden">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#142B55] text-white shadow-xs">
             <GraduationCap className="h-5 w-5" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="font-bold text-sm tracking-tight text-slate-900">ClassVision AI</h1>
-              <span className="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700 border border-blue-200/80">
-                PRO
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-500 font-medium">Classroom Intelligence</p>
-          </div>
-        </div>
-
-        {/* Primary Navigation */}
-        <nav className="p-3 space-y-1">
-          <div className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-            Platform
-          </div>
-          {primaryNav.map((item) => {
-            const Icon = item.icon
-            const isLectureNotes = item.to === '/lecture-notes'
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all ${
-                    isActive
-                      ? isLectureNotes
-                        ? 'bg-violet-50 text-violet-700 font-semibold shadow-2xs'
-                        : 'bg-blue-50 text-blue-700 font-semibold shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                  }`
-                }
-              >
-                <Icon
-                  className={`h-4 w-4 flex-shrink-0 ${
-                    isLectureNotes ? 'text-violet-500' : ''
-                  }`}
-                />
-                <span>{item.label}</span>
-                {isLectureNotes && (
-                  <span className="ml-auto rounded bg-violet-100 px-1.5 py-0.5 text-[9px] font-bold text-violet-600 uppercase tracking-wide">
-                    New
-                  </span>
-                )}
-              </NavLink>
-            )
-          })}
-
-          {showDevTools && (
-            <div className="pt-4 space-y-1">
-              <div className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                Developer Tools
-              </div>
-              {devNav.map((item) => {
-                const Icon = item.icon
-                return (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    className={({ isActive }) =>
-                      `flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all ${
-                        isActive
-                          ? 'bg-blue-50 text-blue-700 font-semibold'
-                          : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
-                      }`
-                    }
-                  >
-                    <Icon className="h-4 w-4 flex-shrink-0" />
-                    <span>{item.label}</span>
-                  </NavLink>
-                )
-              })}
+          {!collapsed && (
+            <div className="min-w-0">
+              <h1 className="text-sm font-bold tracking-tight text-[#172033] truncate">ClassVision AI</h1>
+              <p className="text-[10px] text-[#64748B] font-medium truncate">{getPortalLabel()}</p>
             </div>
           )}
-        </nav>
+        </div>
+        {onToggleCollapse && !collapsed && (
+          <button
+            onClick={onToggleCollapse}
+            className="p-1 rounded-lg text-[#94A3B8] hover:text-[#172033] hover:bg-[#F5F7FB] transition-colors"
+            title="Collapse Sidebar"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+        )}
       </div>
 
-      {/* Footer system status & privacy */}
-      <div className="p-4 border-t border-slate-100 bg-slate-50/70 space-y-3">
-        <div className="flex items-center justify-between text-xs text-slate-600">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-emerald-600" />
-            <span className="text-[11px] font-medium text-slate-600">Privacy Safeguarded</span>
-          </div>
-          <span className="text-[10px] font-medium text-slate-500 bg-white px-1.5 py-0.5 rounded border border-slate-200">
-            Offline Edge
-          </span>
-        </div>
+      {/* ─── Navigation Links ─────────────────────────────────────────── */}
+      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1.5">
+        {navItems.map((item) => {
+          const Icon = item.icon
+          return (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={({ isActive }) =>
+                `flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+                  isActive
+                    ? 'bg-[#2563EB] text-white shadow-xs'
+                    : 'text-[#64748B] hover:text-[#172033] hover:bg-[#F5F7FB]'
+                }`
+              }
+              title={collapsed ? item.label : undefined}
+            >
+              <Icon className="h-4 w-4 shrink-0" />
+              {!collapsed && <span className="truncate">{item.label}</span>}
+            </NavLink>
+          )
+        })}
+      </nav>
 
-        <div className="flex items-center justify-between pt-2 border-t border-slate-200/60 text-xs">
-          <div>
-            <p className="font-semibold text-slate-800 text-[11px]">Academic Observer</p>
-            <p className="text-[10px] text-slate-500">Institution License</p>
-          </div>
-          <NavLink
-            to="/"
-            className="p-1 text-slate-400 hover:text-slate-700 rounded hover:bg-slate-200/60"
-            title="Landing Page"
+      {/* ─── Bottom Footer ────────────────────────────────────────────── */}
+      <div className="p-3 border-t border-[#E2E8F0] bg-white">
+        {collapsed ? (
+          <button
+            onClick={onToggleCollapse}
+            className="w-full flex items-center justify-center p-2 rounded-lg text-[#94A3B8] hover:text-[#172033] hover:bg-[#F5F7FB] transition-colors"
+            title="Expand Sidebar"
           >
-            <ExternalLink className="h-3.5 w-3.5" />
-          </NavLink>
-        </div>
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        ) : (
+          <div className="px-2 py-1.5 rounded-lg bg-[#F5F7FB] border border-[#E2E8F0] flex items-center justify-between">
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold text-[#172033] truncate">ClassVision AI v2.4.0</p>
+              <p className="text-[9px] text-[#64748B] truncate">{getPortalSubLabel()}</p>
+            </div>
+            <span className="h-2 w-2 rounded-full bg-emerald-500 shrink-0" title="System Online" />
+          </div>
+        )}
       </div>
     </aside>
   )
 }
+
 export default Sidebar

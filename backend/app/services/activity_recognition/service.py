@@ -348,7 +348,10 @@ class ActivityRecognitionService:
             return assignments
 
         for phone in phones:
-            p_bbox = phone.get("bbox", []) # [x1, y1, x2, y2]
+            p_bbox = phone.get("bbox") or phone.get("box", [])
+            if len(p_bbox) == 4 and "box" in phone and "bbox" not in phone:
+                # If passed as [x, y, w, h], convert to [x1, y1, x2, y2]
+                p_bbox = [p_bbox[0], p_bbox[1], p_bbox[0] + p_bbox[2], p_bbox[1] + p_bbox[3]]
             p_conf = float(phone.get("confidence", 0.0))
             if len(p_bbox) < 4 or p_conf < 0.20:
                 continue

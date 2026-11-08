@@ -1,0 +1,860 @@
+{
+  "dataset_path": "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data",
+  "total_student_folders": 49,
+  "total_images": 147,
+  "total_videos": 49,
+  "unmapped_folders_count": 0,
+  "unmapped_folders": [],
+  "corrupted_images_count": 0,
+  "corrupted_images": [],
+  "duplicate_images_count": 0,
+  "duplicate_images": [],
+  "blurry_images_count": 0,
+  "no_face_images_count": 0,
+  "no_face_images": [],
+  "multi_face_images_count": 90,
+  "multi_face_images": [
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Aaditya_038\\2c1d7e99-c1cf-4b75-82e0-b199d37182e2.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Aaditya_038\\773e2073-ee48-4d5f-b89f-40f76aa85d7e.jpg",
+      3
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Abhishek_004\\41598071-b739-42a7-a54d-175e632f09f0.jpg",
+      3
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Abhishek_004\\78a44a18-b73e-4638-a79f-c46b416cae2e.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Aditya_061\\4396b85e-ec0c-4472-8982-2f0aeca38590.jpg",
+      3
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Aditya_061\\e29c0a20-28a8-4f60-9134-c5e7b1197e64.jpg",
+      3
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Akash_029\\6dc307ef-1286-496a-9653-51abb49b03f5.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Amara_020\\5f6a0161-d382-4d6d-8f07-b77d5317b9a4.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Anjana_060\\96fd18dc-a023-45c7-a67d-cd11a946b015.jpg",
+      7
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Anjana_060\\c5ff1483-d185-4dfc-af52-fad5d5dfeb15.jpg",
+      4
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Anjana_060\\ca7d83ff-7864-457e-95ea-0b98f2d68810.jpg",
+      4
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Avani_056\\357dac4e-74b7-4000-af3f-21db95584471.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Avinash_022\\5f5a6c52-c8af-4698-812a-9e594dc5ac08.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Avinash_022\\9b8f2f80-6058-40ed-a435-c945c7bddd78.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Avinash_022\\e5b5bab3-e206-48f3-8d6a-34f859b1aca4.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\B.Vijay_063\\3f4dfca6-1e24-44af-8eb4-e860351d0eb3.jpg",
+      3
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\B.Vijay_063\\8c3b41a9-369a-488c-b11e-bd0a1ff2e11d.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Bhuwanesh_055\\bce18ca1-b7a5-458d-addf-c1cebe59c929.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Deepak_Agarwal_034\\31a928f0-0f06-4b3b-9ad6-e0f2fc472820.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Deepak_Agarwal_034\\baa395d4-18cb-4f39-bc31-ca7743b90b1d.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Deepak_Kumar_Yadav_033\\5c5e14b3-a76b-4e47-9153-80e936489a82.jpg",
+      3
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Deepak_Kumar_Yadav_033\\95b2401d-38d4-4f4a-9346-a755a0f03a1b.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Deepak_Kumar_Yadav_033\\c6ec2dcc-8bbc-4599-b409-fc0af61c0d72.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Devbrat_030\\01676b1d-2a45-4026-80dc-5db14b07a97e.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Devbrat_030\\c0cd4818-202a-4168-b263-f3f97573fef3.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Devbrat_030\\ff4770c0-6f5f-4d66-ae99-957cad34be17.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Dheer_040\\2df87672-6cd0-4908-bd34-b1b45d7d8869.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Dheer_040\\68acf687-1869-45a4-91aa-f5c1d4955e75.jpg",
+      4
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Dheer_040\\c4de2ccc-2630-41ca-90e0-236edc208491.jpg",
+      3
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Divyansh_041\\412dc780-e323-4228-bf6e-b4706f3e7608.jpg",
+      30
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Divyansh_041\\708441e9-d420-44c5-a3f3-12fd5fde3d1c.jpg",
+      65
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Divyansh_041\\bf912924-75d8-4860-90b6-9b49e86240a3.jpg",
+      162
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Fazal_011\\3d0cbd58-cb2d-4ace-a6b9-2c51f2ad7919.jpg",
+      3
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Fazal_011\\aaa33fe0-fa1a-42e5-9065-0803436a704f.jpg",
+      3
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Gauraw_058\\f610de4b-eca7-41ef-a1ac-001f36de50d3.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Hardin_010\\ff15153c-6f1a-4710-b098-c88a4c6e64e2.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Hari_Om_002\\11b648be-3cdb-4747-a2b4-e847539873c3.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Hari_Om_002\\986df9a5-ae57-4190-ad71-da005b44406e.jpg",
+      3
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Joan_031\\8731c983-3304-488a-b7a1-4ce9b3202fde.jpg",
+      3
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Jyothi_067\\68e05dad-23c3-4b3f-ba8a-fc325d3c815c.jpg",
+      3
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Jyothi_067\\e8ec4f31-2501-427b-8ee3-18250b1256cc.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\K.Tharun_068\\13cd8322-0374-4297-8f5e-32a1bcdd9b1d.jpg",
+      5
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\K.Tharun_068\\2f178431-a5ee-4c95-adc5-2115f2013bf2.jpg",
+      4
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Krish_047\\933ca0ee-8e0a-4998-964e-500991f96170.jpg",
+      3
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Krish_047\\c022b8d6-ad7b-4899-8a9a-26dde36b2d49.jpg",
+      3
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Kriti_064\\09d23b05-ab5d-445e-8ace-75c4264db78a.jpg",
+      3
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Kriti_064\\0b1c2f6b-f689-47c0-a845-1b275c6cc5ac.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Kriti_064\\134a8f1a-814e-45a5-a6cd-30c1590612fb.jpg",
+      3
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Laggoni_Sairamgoud_019\\678d6681-4709-4e84-b2ad-096b4b508dcd.jpg",
+      3
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Laggoni_Sairamgoud_019\\9c79241d-1ab4-4a9c-a76a-090e1abc629e.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Madhusudan_059\\12fc8d9b-07f0-42bb-993f-6b05ed98a445.jpg",
+      3
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Madhusudan_059\\f52fa918-3029-46d5-a5fb-b49e9fcfd3e6.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Marsooq_052\\1c34ead2-89a5-4e3a-91cd-d1aa8e2e75d9.jpg",
+      3
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Nirupam_037\\8d3ba68e-ac0c-4d3e-949e-0d805e2c4630.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Nirupam_037\\c05275fd-16d8-4829-b397-3256718e006a.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Parth_046\\060f3bf4-7baf-4812-ad5f-e2c885e1619d.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Parth_046\\8bb71201-15f1-4180-a701-e1411add2bd6.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Pradeep_008\\731628ba-0e20-45e2-96ea-cf4d106d6df2.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Pradeep_008\\7b768aec-31af-43f7-8570-081c00dfa21a.jpg",
+      3
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Pradeep_008\\c6fe95ab-ec9c-4041-8fd9-4fabdd087653.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Prashant_018\\8b1f5186-e32a-4de3-9192-fd0309bbfb93.jpg",
+      4
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Prashant_018\\a515775e-531e-4525-92e4-7a21a097959a.jpg",
+      3
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Prashant_018\\e8479cb1-b66f-4713-b264-23f13bdc1132.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Prateek_007\\08316112-b331-4750-b216-b1e5519dd4d5.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Prateek_007\\1a042025-d21b-41d4-a8d9-67c8b671084e.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Queennettee_005\\4dc47b7f-24a4-49c9-91dc-9737cf8f76f4.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Rooban_k_045\\86a4987b-a8e5-4573-a367-c2a859cd6078.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\S.Rohit_066\\021f0e23-9be7-4c33-949b-7eb757ca1caa.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\S.Rohit_066\\10fdcac3-957d-4486-82d5-e2d99cbb121f.jpg",
+      3
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Saksham_049\\190370b8-e4c4-478b-aff7-90a13369cc7f.jpg",
+      3
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Saksham_049\\376cecc2-9f1c-49d6-aa9f-bfccab3f75f4.jpg",
+      3
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Shanif_027\\0bc5932c-c28a-47ae-b03f-0ee1335a6522.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Shanif_027\\fb4662cf-7785-4d40-b84c-da84ac296d0d.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Sharvan_009\\75ff2cbe-b1c3-43a8-8656-8aa3c4e3850d.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Sharvan_009\\d943ea8d-095a-43cd-942a-eef3d7576968.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Shruti_013\\08f92165-733f-45ce-bcf2-5f750eeff106.jpg",
+      4
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Shruti_013\\669e1f60-3952-458e-a5cd-22a7a0fd9236.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Simratpreet_039\\09160574-1ace-4f29-b467-395b386205b6.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Tarun_024\\91f1c829-b104-4dd5-aa98-81175b38eaf9.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Tarun_024\\cbdc3fb8-2fdf-4528-8d32-ebc7ba6bb718.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Utkarsh_023\\80227c3e-6723-4d82-9179-88e359830e64.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Utkarsh_023\\b31a75f8-2d62-4309-8ed8-9b0d0de69f6b.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\V.Tirumala_Laxman_054\\65a5f0e0-fbc8-4196-bc39-0d9e776d727b.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\V.Tirumala_Laxman_054\\9603cf9b-0002-43c8-8659-8341f4f8eb1c.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Vasudev_035\\96ed9033-6fe0-4a02-b8e5-9f3dbe003a8f.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Vasudev_035\\988ab059-c2ca-4337-9ad7-873540aceb16.jpg",
+      3
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Vasudev_035\\a5909a60-2c44-4992-bf65-028346d54bc5.jpg",
+      3
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Vinay_032\\d69a3038-e3e6-454a-bd4c-464d6d41fa13.jpg",
+      2
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Vivek_042\\70755566-1d92-4beb-97c0-3d5d9ad01d21.jpg",
+      3
+    ],
+    [
+      "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data\\Vivek_042\\a43c9102-74e0-4fbd-a635-d7d9280ed280.jpg",
+      2
+    ]
+  ],
+  "mean_face_confidence": 0.8346757041780573,
+  "min_face_confidence": 0.5263518691062927,
+  "max_face_confidence": 0.9439007043838501,
+  "pose_distribution": {
+    "FRONTAL": 35,
+    "ROTATED_LEFT": 8,
+    "ROTATED_RIGHT": 14,
+    "UNKNOWN": 0
+  },
+  "lighting_variation": {
+    "mean_brightness": 164.42395951602626,
+    "min_brightness": 100.67719114583333,
+    "max_brightness": 208.99858854166666,
+    "std_brightness": 21.43642975572114
+  },
+  "resolution_distribution": {
+    "common_resolutions": [
+      [
+        1200,
+        1600
+      ],
+      [
+        1048,
+        1600
+      ],
+      [
+        1204,
+        1600
+      ],
+      [
+        1190,
+        1600
+      ]
+    ],
+    "min_w": 1048,
+    "max_w": 1204,
+    "min_h": 1600,
+    "max_h": 1600
+  },
+  "folder_stats": [
+    {
+      "folder": "Aaditya_038",
+      "matched_student_id": "stu_38",
+      "matched_name": "Aaditya",
+      "matched_roll": "38",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 1
+    },
+    {
+      "folder": "Abhishek_004",
+      "matched_student_id": "stu_4",
+      "matched_name": "Abhishek",
+      "matched_roll": "4",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 1
+    },
+    {
+      "folder": "Aditya_061",
+      "matched_student_id": "stu_61",
+      "matched_name": "Aditya",
+      "matched_roll": "61",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 1
+    },
+    {
+      "folder": "Akash_029",
+      "matched_student_id": "stu_29",
+      "matched_name": "Akash",
+      "matched_roll": "29",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 2
+    },
+    {
+      "folder": "Amara_020",
+      "matched_student_id": "stu_20",
+      "matched_name": "Amara",
+      "matched_roll": "20",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 2
+    },
+    {
+      "folder": "Anjana_060",
+      "matched_student_id": "stu_60",
+      "matched_name": "Anjana",
+      "matched_roll": "60",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 0
+    },
+    {
+      "folder": "Avani_056",
+      "matched_student_id": "stu_56",
+      "matched_name": "Avani",
+      "matched_roll": "56",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 2
+    },
+    {
+      "folder": "Avinash_022",
+      "matched_student_id": "stu_22",
+      "matched_name": "Avinash",
+      "matched_roll": "22",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 0
+    },
+    {
+      "folder": "B.Vijay_063",
+      "matched_student_id": "stu_63",
+      "matched_name": "B.Vijay",
+      "matched_roll": "63",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 1
+    },
+    {
+      "folder": "Bhawesh_015",
+      "matched_student_id": "stu_15",
+      "matched_name": "Bhawesh",
+      "matched_roll": "15",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 3
+    },
+    {
+      "folder": "Bhuwanesh_055",
+      "matched_student_id": "stu_55",
+      "matched_name": "Bhuwanesh",
+      "matched_roll": "55",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 2
+    },
+    {
+      "folder": "Deepak_Agarwal_034",
+      "matched_student_id": "stu_34",
+      "matched_name": "Deepak_Agarwal",
+      "matched_roll": "34",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 1
+    },
+    {
+      "folder": "Deepak_Kumar_Yadav_033",
+      "matched_student_id": "stu_33",
+      "matched_name": "Deepak_Kumar_Yadav",
+      "matched_roll": "33",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 0
+    },
+    {
+      "folder": "Devbrat_030",
+      "matched_student_id": "stu_30",
+      "matched_name": "Devbrat",
+      "matched_roll": "30",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 0
+    },
+    {
+      "folder": "Dheer_040",
+      "matched_student_id": "stu_40",
+      "matched_name": "Dheer",
+      "matched_roll": "40",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 0
+    },
+    {
+      "folder": "Divyansh_041",
+      "matched_student_id": "stu_41",
+      "matched_name": "Divyansh",
+      "matched_roll": "41",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 0
+    },
+    {
+      "folder": "Fazal_011",
+      "matched_student_id": "stu_11",
+      "matched_name": "Fazal",
+      "matched_roll": "11",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 1
+    },
+    {
+      "folder": "Gauraw_058",
+      "matched_student_id": "stu_58",
+      "matched_name": "Gauraw",
+      "matched_roll": "58",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 2
+    },
+    {
+      "folder": "Hardin_010",
+      "matched_student_id": "stu_10",
+      "matched_name": "Hardin",
+      "matched_roll": "10",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 2
+    },
+    {
+      "folder": "Hari_Om_002",
+      "matched_student_id": "stu_2",
+      "matched_name": "Hari_Om",
+      "matched_roll": "2",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 1
+    },
+    {
+      "folder": "Joan_031",
+      "matched_student_id": "stu_31",
+      "matched_name": "Joan",
+      "matched_roll": "31",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 2
+    },
+    {
+      "folder": "Jyothi_067",
+      "matched_student_id": "stu_67",
+      "matched_name": "Jyothi",
+      "matched_roll": "67",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 1
+    },
+    {
+      "folder": "K.Tharun_068",
+      "matched_student_id": "stu_68",
+      "matched_name": "K.Tharun",
+      "matched_roll": "68",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 1
+    },
+    {
+      "folder": "Krish_047",
+      "matched_student_id": "stu_47",
+      "matched_name": "Krish",
+      "matched_roll": "47",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 1
+    },
+    {
+      "folder": "Kriti_064",
+      "matched_student_id": "stu_64",
+      "matched_name": "Kriti",
+      "matched_roll": "64",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 0
+    },
+    {
+      "folder": "Laggoni_Sairamgoud_019",
+      "matched_student_id": "stu_19",
+      "matched_name": "Laggoni_Sairamgoud",
+      "matched_roll": "19",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 1
+    },
+    {
+      "folder": "Madhusudan_059",
+      "matched_student_id": "stu_59",
+      "matched_name": "Madhusudan",
+      "matched_roll": "59",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 1
+    },
+    {
+      "folder": "Mahakdeep_036",
+      "matched_student_id": "stu_36",
+      "matched_name": "Mahakdeep",
+      "matched_roll": "36",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 3
+    },
+    {
+      "folder": "Marsooq_052",
+      "matched_student_id": "stu_52",
+      "matched_name": "Marsooq",
+      "matched_roll": "52",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 2
+    },
+    {
+      "folder": "Nirupam_037",
+      "matched_student_id": "stu_37",
+      "matched_name": "Nirupam",
+      "matched_roll": "37",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 1
+    },
+    {
+      "folder": "Parth_046",
+      "matched_student_id": "stu_46",
+      "matched_name": "Parth",
+      "matched_roll": "46",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 1
+    },
+    {
+      "folder": "Pradeep_008",
+      "matched_student_id": "stu_8",
+      "matched_name": "Pradeep",
+      "matched_roll": "8",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 0
+    },
+    {
+      "folder": "Prashant_018",
+      "matched_student_id": "stu_18",
+      "matched_name": "Prashant",
+      "matched_roll": "18",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 0
+    },
+    {
+      "folder": "Prateek_007",
+      "matched_student_id": "stu_7",
+      "matched_name": "Prateek",
+      "matched_roll": "7",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 1
+    },
+    {
+      "folder": "Queennettee_005",
+      "matched_student_id": "stu_5",
+      "matched_name": "Queennettee",
+      "matched_roll": "5",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 2
+    },
+    {
+      "folder": "Rooban_k_045",
+      "matched_student_id": "stu_45",
+      "matched_name": "Rooban_k",
+      "matched_roll": "45",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 2
+    },
+    {
+      "folder": "S.Rohit_066",
+      "matched_student_id": "stu_66",
+      "matched_name": "S.Rohit",
+      "matched_roll": "66",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 1
+    },
+    {
+      "folder": "Saksham_049",
+      "matched_student_id": "stu_49",
+      "matched_name": "Saksham",
+      "matched_roll": "49",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 1
+    },
+    {
+      "folder": "Sanskar_043",
+      "matched_student_id": "stu_43",
+      "matched_name": "Sanskar",
+      "matched_roll": "43",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 3
+    },
+    {
+      "folder": "Shanif_027",
+      "matched_student_id": "stu_27",
+      "matched_name": "Shanif",
+      "matched_roll": "27",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 1
+    },
+    {
+      "folder": "Sharvan_009",
+      "matched_student_id": "stu_9",
+      "matched_name": "Sharvan",
+      "matched_roll": "9",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 1
+    },
+    {
+      "folder": "Shruti_013",
+      "matched_student_id": "stu_13",
+      "matched_name": "Shruti",
+      "matched_roll": "13",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 1
+    },
+    {
+      "folder": "Simratpreet_039",
+      "matched_student_id": "stu_39",
+      "matched_name": "Simratpreet",
+      "matched_roll": "39",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 2
+    },
+    {
+      "folder": "Tarun_024",
+      "matched_student_id": "stu_24",
+      "matched_name": "Tarun",
+      "matched_roll": "24",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 1
+    },
+    {
+      "folder": "Utkarsh_023",
+      "matched_student_id": "stu_23",
+      "matched_name": "Utkarsh",
+      "matched_roll": "23",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 1
+    },
+    {
+      "folder": "V.Tirumala_Laxman_054",
+      "matched_student_id": "stu_54",
+      "matched_name": "V.Tirumala_Laxman",
+      "matched_roll": "54",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 1
+    },
+    {
+      "folder": "Vasudev_035",
+      "matched_student_id": "stu_35",
+      "matched_name": "Vasudev",
+      "matched_roll": "35",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 0
+    },
+    {
+      "folder": "Vinay_032",
+      "matched_student_id": "stu_32",
+      "matched_name": "Vinay",
+      "matched_roll": "32",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 2
+    },
+    {
+      "folder": "Vivek_042",
+      "matched_student_id": "stu_42",
+      "matched_name": "Vivek",
+      "matched_roll": "42",
+      "images": 3,
+      "videos": 1,
+      "valid_single_face_images": 1
+    }
+  ]
+}

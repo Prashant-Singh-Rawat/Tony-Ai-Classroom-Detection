@@ -1,0 +1,81 @@
+[
+  {
+    "page": "Overview",
+    "url": "http://localhost:5173/",
+    "http_status": 200,
+    "is_blank": false,
+    "has_expected_text": false,
+    "screenshot": "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\Tony-Ai-Classroom-Detection\\reports\\screenshots\\overview.png",
+    "console_errors": [],
+    "network_errors": [],
+    "status": "FAIL"
+  },
+  {
+    "page": "Live Classroom",
+    "url": "http://localhost:5173/monitoring",
+    "http_status": 200,
+    "is_blank": false,
+    "has_expected_text": true,
+    "screenshot": "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\Tony-Ai-Classroom-Detection\\reports\\screenshots\\live_classroom.png",
+    "console_errors": [
+      "[warning] WebSocket connection to 'ws://localhost:8000/api/ws/detections' failed: WebSocket is closed before the connection is established."
+    ],
+    "network_errors": [],
+    "status": "PASS"
+  },
+  {
+    "page": "Students & Attendance",
+    "url": "http://localhost:5173/students",
+    "http_status": 200,
+    "is_blank": false,
+    "has_expected_text": false,
+    "screenshot": "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\Tony-Ai-Classroom-Detection\\reports\\screenshots\\students_and_attendance.png",
+    "console_errors": [],
+    "network_errors": [],
+    "status": "FAIL"
+  },
+  {
+    "page": "Exam Monitoring",
+    "url": "http://localhost:5173/exams",
+    "http_status": 200,
+    "is_blank": false,
+    "has_expected_text": true,
+    "screenshot": "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\Tony-Ai-Classroom-Detection\\reports\\screenshots\\exam_monitoring.png",
+    "console_errors": [],
+    "network_errors": [],
+    "status": "PASS"
+  },
+  {
+    "page": "Lecture Notes",
+    "url": "http://localhost:5173/lecture-notes",
+    "http_status": 200,
+    "is_blank": false,
+    "has_expected_text": true,
+    "screenshot": "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\Tony-Ai-Classroom-Detection\\reports\\screenshots\\lecture_notes.png",
+    "console_errors": [],
+    "network_errors": [],
+    "status": "PASS"
+  },
+  {
+    "page": "Reports",
+    "url": "http://localhost:5173/reports",
+    "http_status": 200,
+    "is_blank": false,
+    "has_expected_text": true,
+    "screenshot": "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\Tony-Ai-Classroom-Detection\\reports\\screenshots\\reports.png",
+    "console_errors": [],
+    "network_errors": [],
+    "status": "PASS"
+  },
+  {
+    "page": "Settings",
+    "url": "http://localhost:5173/settings",
+    "http_status": 200,
+    "is_blank": false,
+    "has_expected_text": true,
+    "screenshot": "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\Tony-Ai-Classroom-Detection\\reports\\screenshots\\settings.png",
+    "console_errors": [],
+    "network_errors": [],
+    "status": "PASS"
+  }
+]

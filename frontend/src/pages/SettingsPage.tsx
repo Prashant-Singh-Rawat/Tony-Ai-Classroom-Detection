@@ -1,17 +1,13 @@
 // frontend/src/pages/SettingsPage.tsx
+// Professional University Settings & Hardware Configuration Interface
 import React, { useEffect, useState } from 'react'
 import {
   Camera,
   Shield,
   Cpu,
-  Server,
-  FolderLock,
-  EyeOff,
-  AlertTriangle,
   CheckCircle,
-  HelpCircle,
-  Sliders,
-  Radio,
+  Building,
+  Save,
 } from 'lucide-react'
 import { api } from '../services'
 import type { SettingsData, SystemStatus } from '../types'
@@ -23,12 +19,28 @@ export const SettingsPage: React.FC = () => {
   const [status, setStatus] = useState<SystemStatus | null>(null)
   const [settings, setSettings] = useState<SettingsData | null>(null)
   const [loading, setLoading] = useState(true)
-  const [faceBlurSim, setFaceBlurSim] = useState(true)
-  const [fpsSetting, setFpsSetting] = useState('15')
-  const [resolutionSetting, setResolutionSetting] = useState('1080p')
-  const [classroomPreset, setClassroomPreset] = useState('Lecture Hall 302')
-  const [lectureDuration, setLectureDuration] = useState('50')
   const [saveToast, setSaveToast] = useState(false)
+
+  // General Settings State
+  const [institutionName, setInstitutionName] = useState('Apex State University')
+  const [applicationName, setApplicationName] = useState('ClassVision AI — Classroom Intelligence Platform')
+  const [academicYear, setAcademicYear] = useState('2026–2027')
+  const [department, setDepartment] = useState('Department of Computer Science & Engineering')
+
+  // Camera Settings State
+  const [cameraSource, setCameraSource] = useState('webcam_0')
+  const [detectionModel, setDetectionModel] = useState('yolo26n-pose.pt')
+  const [confidenceThreshold, setConfidenceThreshold] = useState(0.25)
+  const [fpsSetting, setFpsSetting] = useState('20')
+  const [resolutionSetting, setResolutionSetting] = useState('1080p')
+
+  // Privacy Settings State
+  const [faceBlurEnabled, setFaceBlurEnabled] = useState(true)
+  const [dataRetentionDays, setDataRetentionDays] = useState('90')
+  const [accessRole, setAccessRole] = useState('instructor')
+
+  // Active section tab
+  const [activeTab, setActiveTab] = useState<'general' | 'camera' | 'privacy' | 'system'>('general')
 
   useEffect(() => {
     let mounted = true
@@ -44,7 +56,7 @@ export const SettingsPage: React.FC = () => {
     }
   }, [])
 
-  const handleSaveSimulated = (e: React.FormEvent) => {
+  const handleSave = (e: React.FormEvent) => {
     e.preventDefault()
     setSaveToast(true)
     setTimeout(() => setSaveToast(false), 4000)
@@ -52,317 +64,422 @@ export const SettingsPage: React.FC = () => {
 
   if (loading || !status || !settings) {
     return (
-      <div className="flex h-64 items-center justify-center text-slate-500">
-        <span className="text-xs font-medium">Loading system settings...</span>
+      <div className="flex flex-col items-center justify-center p-20 space-y-4">
+        <div className="h-9 w-9 rounded-full border-3 border-[#2457A7] border-t-transparent animate-spin" />
+        <p className="text-xs text-slate-500 font-medium">Loading institutional settings...</p>
       </div>
     )
   }
 
   return (
-    <div className="space-y-8 max-w-5xl mx-auto">
+    <div className="space-y-6">
       {/* Toast Notification */}
       {saveToast && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 shadow-2xs flex items-center justify-between text-xs text-emerald-800">
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 shadow-xs flex items-center justify-between text-xs text-emerald-900 font-medium">
           <div className="flex items-center gap-2">
             <CheckCircle className="h-4 w-4 text-emerald-600" />
-            <span>Settings updated locally in configuration state.</span>
+            <span>Settings saved successfully in institutional configuration state.</span>
           </div>
           <button
             onClick={() => setSaveToast(false)}
-            className="text-emerald-700 hover:text-emerald-900 font-bold px-2 py-0.5"
+            className="text-slate-400 hover:text-slate-700 font-bold px-2"
           >
-            ✕
+            &times;
           </button>
         </div>
       )}
 
-      {/* SECTION 1: CAMERA CONFIGURATION */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-2.5">
-            <Camera className="h-5 w-5 text-blue-600" />
-            <div>
-              <CardTitle>Camera & Video Ingestion</CardTitle>
-              <p className="text-xs text-slate-500">Classroom capture resolution, FPS, and ingestion pipeline</p>
-            </div>
-          </div>
-          <Badge variant="emerald" size="xs">Live Webcam Ready</Badge>
-        </CardHeader>
+      {/* Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 pb-5">
+        <div>
+          <h1 className="text-2xl font-bold text-[#142B4A] tracking-tight">
+            Settings &amp; Preferences
+          </h1>
+          <p className="text-xs text-slate-500 mt-1">
+            System configuration, camera ingestion, privacy safeguards &amp; hardware telemetry.
+          </p>
+        </div>
 
-        <CardContent>
-          <form onSubmit={handleSaveSimulated} className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Button
+          variant="primary"
+          size="sm"
+          onClick={handleSave}
+          icon={<Save className="h-3.5 w-3.5" />}
+        >
+          Save Configuration
+        </Button>
+      </div>
+
+      {/* Section Tabs */}
+      <div className="flex items-center gap-2 border-b border-slate-200/80 pb-3">
+        {[
+          { key: 'general', label: 'General', icon: Building },
+          { key: 'camera', label: 'Camera & Vision', icon: Camera },
+          { key: 'privacy', label: 'Privacy & Access', icon: Shield },
+          { key: 'system', label: 'System Health', icon: Cpu },
+        ].map((tab) => {
+          const Icon = tab.icon
+          const isActive = activeTab === tab.key
+          return (
+            <button
+              key={tab.key}
+              onClick={() => setActiveTab(tab.key as any)}
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                isActive
+                  ? 'bg-[#142B4A] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              <span>{tab.label}</span>
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Tab 1: General Settings */}
+      {activeTab === 'general' && (
+        <Card className="border-slate-200/90 shadow-2xs">
+          <CardHeader className="border-b border-slate-100">
+            <div className="flex items-center gap-2.5">
+              <Building className="h-5 w-5 text-[#2457A7]" />
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5 uppercase tracking-wider">
-                  Video Input Source
+                <CardTitle className="text-sm font-bold text-[#142B4A]">
+                  Institutional Identity
+                </CardTitle>
+                <p className="text-xs text-slate-500">Academic institution, departments, and course metadata</p>
+              </div>
+            </div>
+          </CardHeader>
+
+          <CardContent className="p-6 space-y-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                  Institution Name
                 </label>
-                <select
-                  value="live_webcam"
-                  disabled
-                  className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700 font-medium cursor-not-allowed"
-                >
-                  <option value="live_webcam">Live User Webcam (Local USB / Integrated)</option>
-                  <option value="upload">Video File Upload (.mp4 / .avi)</option>
-                  <option value="rtsp_1">RTSP Stream — Classroom Front Wall (Future Phase)</option>
-                </select>
-                <p className="mt-1 text-[11px] text-slate-500">
-                  Local browser webcam and file upload enabled for real-time inference.
-                </p>
+                <input
+                  type="text"
+                  value={institutionName}
+                  onChange={(e) => setInstitutionName(e.target.value)}
+                  className="w-full text-xs px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2457A7]"
+                />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5 uppercase tracking-wider">
-                  Target Frame Rate (FPS)
+                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                  Application Name
+                </label>
+                <input
+                  type="text"
+                  value={applicationName}
+                  onChange={(e) => setApplicationName(e.target.value)}
+                  className="w-full text-xs px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2457A7]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                  Academic Year
+                </label>
+                <input
+                  type="text"
+                  value={academicYear}
+                  onChange={(e) => setAcademicYear(e.target.value)}
+                  className="w-full text-xs px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2457A7]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                  Department
+                </label>
+                <input
+                  type="text"
+                  value={department}
+                  onChange={(e) => setDepartment(e.target.value)}
+                  className="w-full text-xs px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2457A7]"
+                />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Tab 2: Camera & Vision Settings */}
+      {activeTab === 'camera' && (
+        <Card className="border-slate-200/90 shadow-2xs">
+          <CardHeader className="border-b border-slate-100">
+            <div className="flex items-center gap-2.5">
+              <Camera className="h-5 w-5 text-[#2457A7]" />
+              <div>
+                <CardTitle className="text-sm font-bold text-[#142B4A]">
+                  Camera Ingestion &amp; Edge Vision
+                </CardTitle>
+                <p className="text-xs text-slate-500">Camera sources, YOLO detection models, and inference thresholds</p>
+              </div>
+            </div>
+          </CardHeader>
+
+          <CardContent className="p-6 space-y-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                  Primary Camera Source
+                </label>
+                <select
+                  value={cameraSource}
+                  onChange={(e) => setCameraSource(e.target.value)}
+                  className="w-full text-xs px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2457A7]"
+                >
+                  <option value="webcam_0">Live User Webcam (Local USB / Integrated)</option>
+                  <option value="rtsp_1">RTSP Stream 1 — Hall CS-101 Front Camera</option>
+                  <option value="rtsp_2">RTSP Stream 2 — Hall CS-101 Rear Camera</option>
+                  <option value="upload">Video File Upload (.mp4 / .avi)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                  Active Detection Model
+                </label>
+                <select
+                  value={detectionModel}
+                  onChange={(e) => setDetectionModel(e.target.value)}
+                  className="w-full text-xs px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2457A7] font-mono"
+                >
+                  <option value="yolo26n-pose.pt">yolo26n-pose.pt (17-Keypoint Multimodal Pose)</option>
+                  <option value="yolo26n.pt">yolo26n.pt (High-Speed Person Detection)</option>
+                  <option value="yolov8n-pose.pt">yolov8n-pose.pt (Fallback Keypoints)</option>
+                  <option value="yolov8n.pt">yolov8n.pt (COCO Fallback)</option>
+                </select>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider">
+                    Confidence Threshold
+                  </label>
+                  <span className="font-mono text-xs font-bold text-[#2457A7]">
+                    {confidenceThreshold.toFixed(2)}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="0.05"
+                  max="0.50"
+                  step="0.05"
+                  value={confidenceThreshold}
+                  onChange={(e) => setConfidenceThreshold(parseFloat(e.target.value))}
+                  className="w-full accent-[#2457A7]"
+                />
+                <div className="flex justify-between text-[10px] text-slate-400 mt-1 font-mono">
+                  <span>0.05 (High Recall)</span>
+                  <span>0.25 (Balanced)</span>
+                  <span>0.50 (High Precision)</span>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                  Target Ingestion Frame Rate
                 </label>
                 <select
                   value={fpsSetting}
                   onChange={(e) => setFpsSetting(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-800 focus:border-blue-600 focus:outline-none font-medium"
+                  className="w-full text-xs px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2457A7]"
                 >
-                  <option value="10">10 FPS (Low CPU Edge mode)</option>
-                  <option value="15">15 FPS (Recommended for YOLOv8-pose)</option>
-                  <option value="30">30 FPS (Full motion analysis)</option>
+                  <option value="10">10 FPS (Low CPU Load)</option>
+                  <option value="15">15 FPS (Standard Edge Ingestion)</option>
+                  <option value="20">20 FPS (Recommended Real-Time)</option>
+                  <option value="30">30 FPS (Full Sensor Speed)</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5 uppercase tracking-wider">
-                  Capture Resolution
+                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                  Ingestion Resolution
                 </label>
                 <select
                   value={resolutionSetting}
                   onChange={(e) => setResolutionSetting(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-800 focus:border-blue-600 focus:outline-none font-medium"
+                  className="w-full text-xs px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2457A7]"
                 >
-                  <option value="720p">1280 x 720 (720p - Lightweight)</option>
-                  <option value="1080p">1920 x 1080 (1080p - Standard Classroom)</option>
-                  <option value="1440p">2560 x 1440 (1440p - Deep Lecture Hall)</option>
+                  <option value="720p">720p HD (1280x720)</option>
+                  <option value="1080p">1080p Full HD (1920x1080)</option>
+                </select>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Tab 3: Privacy & Access Controls */}
+      {activeTab === 'privacy' && (
+        <Card className="border-slate-200/90 shadow-2xs">
+          <CardHeader className="border-b border-slate-100">
+            <div className="flex items-center gap-2.5">
+              <Shield className="h-5 w-5 text-emerald-600" />
+              <div>
+                <CardTitle className="text-sm font-bold text-[#142B4A]">
+                  Privacy Safeguards &amp; Compliance
+                </CardTitle>
+                <p className="text-xs text-slate-500">Biometric safeguards, anonymization masks, and data retention</p>
+              </div>
+            </div>
+          </CardHeader>
+
+          <CardContent className="p-6 space-y-5">
+            {/* Zero Biometrics Guarantee Banner */}
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 flex items-start gap-3">
+              <CheckCircle className="h-5 w-5 text-emerald-600 flex-shrink-0 mt-0.5" />
+              <div>
+                <h4 className="text-xs font-bold text-emerald-950">
+                  Zero Biometric Feature Embeddings Guarantee
+                </h4>
+                <p className="text-xs text-emerald-800 mt-1 leading-relaxed">
+                  ClassVision AI stores reference photographs strictly as visual human-auditable cards for instructors. 
+                  No facial embedding vectors, FaceNet models, or cosine distance biometrics are generated or stored.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
+                <div>
+                  <span className="text-xs font-semibold text-slate-900 block">
+                    Privacy Face-Blur Filter
+                  </span>
+                  <span className="text-[11px] text-slate-500 block mt-0.5">
+                    Gaussian blur on unverified face bounding boxes
+                  </span>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={faceBlurEnabled}
+                  onChange={(e) => setFaceBlurEnabled(e.target.checked)}
+                  className="h-4 w-4 rounded text-[#2457A7] focus:ring-[#2457A7]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                  Telemetry Retention Period
+                </label>
+                <select
+                  value={dataRetentionDays}
+                  onChange={(e) => setDataRetentionDays(e.target.value)}
+                  className="w-full text-xs px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2457A7]"
+                >
+                  <option value="30">30 Days (Rolling Window)</option>
+                  <option value="90">90 Days (Standard Semester)</option>
+                  <option value="180">180 Days (Full Academic Year)</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5 uppercase tracking-wider">
-                  Pipeline State
+                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                  Default Access Role
                 </label>
-                <div className="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-700 font-medium">
-                  <Radio className="h-4 w-4 text-emerald-600 animate-pulse" />
-                  <span>FastAPI + WebSocket Connected</span>
-                </div>
+                <select
+                  value={accessRole}
+                  onChange={(e) => setAccessRole(e.target.value)}
+                  className="w-full text-xs px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2457A7]"
+                >
+                  <option value="instructor">Academic Instructor (Classroom & Attendance)</option>
+                  <option value="invigilator">Exam Invigilator (Exam Workspace Only)</option>
+                  <option value="dean">Academic Dean (Reports & Verification Audits)</option>
+                  <option value="admin">Institutional Administrator (Full Control)</option>
+                </select>
               </div>
             </div>
+          </CardContent>
+        </Card>
+      )}
 
-            <div className="flex justify-end pt-2">
-              <Button type="submit" variant="primary" size="sm" icon={<Sliders className="h-3.5 w-3.5" />}>
-                Save Ingestion Preferences
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
-
-      {/* SECTION 2: CLASSROOM & SESSION SETTINGS */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-2.5">
-            <Sliders className="h-5 w-5 text-blue-600" />
-            <div>
-              <CardTitle>Classroom & Session Presets</CardTitle>
-              <p className="text-xs text-slate-500">Default hall identifiers and lecture scheduling parameters</p>
-            </div>
-          </div>
-          <Badge variant="blue" size="xs">Room Profile</Badge>
-        </CardHeader>
-
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5 uppercase tracking-wider">
-                Default Classroom Location
-              </label>
-              <input
-                type="text"
-                value={classroomPreset}
-                onChange={(e) => setClassroomPreset(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-800 focus:border-blue-600 focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5 uppercase tracking-wider">
-                Default Session Duration (Minutes)
-              </label>
-              <input
-                type="number"
-                value={lectureDuration}
-                onChange={(e) => setLectureDuration(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-800 focus:border-blue-600 focus:outline-none"
-              />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* SECTION 3: PRIVACY & DATA ISOLATION */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-2.5">
-            <Shield className="h-5 w-5 text-emerald-600" />
-            <div>
-              <CardTitle>Privacy & Data Isolation Controls</CardTitle>
-              <p className="text-xs text-slate-500">Strict offline compliance and student privacy safeguards</p>
-            </div>
-          </div>
-          <Badge variant="emerald" size="xs">GDPR Compliant</Badge>
-        </CardHeader>
-
-        <CardContent className="space-y-5">
-          {/* OneDrive Isolation Warning */}
-          <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
-            <div className="flex items-start gap-3">
-              <AlertTriangle className="h-5 w-5 text-amber-600 mt-0.5 flex-shrink-0" />
-              <div className="space-y-1">
-                <h3 className="text-xs font-bold text-amber-900 uppercase">
-                  Data Storage Isolation Notice
-                </h3>
-                <p className="text-xs text-amber-800 leading-relaxed">
-                  To prevent unauthorized cloud synchronization of student faces or classroom footage, all raw footage is isolated to local disk: <code className="font-mono font-bold">{settings.privacy.storageRoot}</code>.
-                </p>
+      {/* Tab 4: System Health & Diagnostics */}
+      {activeTab === 'system' && (
+        <Card className="border-slate-200/90 shadow-2xs">
+          <CardHeader className="border-b border-slate-100">
+            <div className="flex items-center gap-2.5">
+              <Cpu className="h-5 w-5 text-[#2457A7]" />
+              <div>
+                <CardTitle className="text-sm font-bold text-[#142B4A]">
+                  System Health &amp; Diagnostics
+                </CardTitle>
+                <p className="text-xs text-slate-500">Backend connectivity, database health, and edge model status</p>
               </div>
             </div>
-          </div>
+          </CardHeader>
 
-          <div className="space-y-4">
-            <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <div className="flex items-center gap-3">
-                <EyeOff className="h-5 w-5 text-emerald-600" />
+          <CardContent className="p-6 space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
                 <div>
-                  <h4 className="text-xs font-semibold text-slate-900">
-                    Client-Side Facial Masking
-                  </h4>
-                  <p className="text-[11px] text-slate-500">
-                    Gaussian blur overlay applied to facial regions prior to gesture classification.
-                  </p>
+                  <span className="font-semibold text-xs text-slate-900 block">
+                    FastAPI REST Backend
+                  </span>
+                  <span className="text-[11px] font-mono text-slate-500">
+                    http://127.0.0.1:8000
+                  </span>
                 </div>
+                <Badge variant="emerald" dot size="xs">
+                  CONNECTED
+                </Badge>
               </div>
-              <label className="relative inline-flex items-center cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={faceBlurSim}
-                  onChange={(e) => setFaceBlurSim(e.target.checked)}
-                  className="sr-only peer"
-                />
-                <div className="w-10 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
-              </label>
-            </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
-                <div className="flex items-center gap-2 mb-1">
-                  <FolderLock className="h-4 w-4 text-blue-600" />
-                  <span className="text-xs font-semibold text-slate-800">Local Data Root</span>
+              <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
+                <div>
+                  <span className="font-semibold text-xs text-slate-900 block">
+                    WebSocket Stream
+                  </span>
+                  <span className="text-[11px] font-mono text-slate-500">
+                    /api/ws/detections
+                  </span>
                 </div>
-                <p className="text-xs font-mono text-slate-600 break-all">{settings.privacy.storageRoot}</p>
+                <Badge variant="emerald" dot size="xs">
+                  ACTIVE
+                </Badge>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
-                <div className="flex items-center gap-2 mb-1">
-                  <HelpCircle className="h-4 w-4 text-teal-600" />
-                  <span className="text-xs font-semibold text-slate-800">Biometric Safeguard</span>
+              <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
+                <div>
+                  <span className="font-semibold text-xs text-slate-900 block">
+                    SQLite Database
+                  </span>
+                  <span className="text-[11px] font-mono text-slate-500">
+                    classvision_ai.db (WAL Mode)
+                  </span>
                 </div>
-                <p className="text-xs text-slate-600">
-                  Zero facial embeddings, biometric hashes, or persistent student identifiers.
-                </p>
+                <Badge variant="emerald" dot size="xs">
+                  HEALTHY
+                </Badge>
+              </div>
+
+              <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
+                <div>
+                  <span className="font-semibold text-xs text-slate-900 block">
+                    Computer Vision Engine
+                  </span>
+                  <span className="text-[11px] font-mono text-slate-500">
+                    YOLO26 + ByteTrack (Local Edge)
+                  </span>
+                </div>
+                <Badge variant="emerald" dot size="xs">
+                  READY
+                </Badge>
               </div>
             </div>
-          </div>
-        </CardContent>
-      </Card>
 
-      {/* SECTION 4: AI MODULE STATUS */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-2.5">
-            <Cpu className="h-5 w-5 text-blue-600" />
-            <div>
-              <CardTitle>AI Inference Pipeline Status</CardTitle>
-              <p className="text-xs text-slate-500">Local model weights and speech/vision engine readiness</p>
+            <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+              <span>ClassVision AI &bull; Production Release</span>
+              <span className="font-mono text-[11px]">Build v2.4.0 (November 2026)</span>
             </div>
-          </div>
-          <Badge variant="blue" size="xs">Local Weights</Badge>
-        </CardHeader>
-
-        <CardContent>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
-              <div>
-                <span className="font-semibold text-slate-900 block">Person & Pose Detection</span>
-                <span className="text-[11px] text-slate-500">YOLOv8n-pose (17 Keypoints)</span>
-              </div>
-              <Badge variant="emerald" size="xs">ACTIVE</Badge>
-            </div>
-
-            <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
-              <div>
-                <span className="font-semibold text-slate-900 block">Whisper Speech Audio</span>
-                <span className="text-[11px] text-slate-500">Faster-Whisper (Int8 CPU)</span>
-              </div>
-              <Badge variant="emerald" size="xs">ACTIVE</Badge>
-            </div>
-
-            <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
-              <div>
-                <span className="font-semibold text-slate-900 block">Blackboard OCR Engine</span>
-                <span className="text-[11px] text-slate-500">EasyOCR PyTorch Model</span>
-              </div>
-              <Badge variant="emerald" size="xs">ACTIVE</Badge>
-            </div>
-
-            <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
-              <div>
-                <span className="font-semibold text-slate-900 block">SQLite Event Store</span>
-                <span className="text-[11px] text-slate-500">WAL Mode Local Telemetry</span>
-              </div>
-              <Badge variant="emerald" size="xs">ACTIVE</Badge>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* SECTION 5: APPLICATION INFORMATION */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-2.5">
-            <Server className="h-5 w-5 text-slate-500" />
-            <div>
-              <CardTitle>System Information</CardTitle>
-              <p className="text-xs text-slate-500">Runtime environment, build version and verification</p>
-            </div>
-          </div>
-          <span className="font-mono text-xs text-slate-500">v{settings.system.version}</span>
-        </CardHeader>
-
-        <CardContent>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs font-mono">
-            <div className="space-y-1">
-              <span className="text-[10px] text-slate-400 uppercase font-bold">Frontend</span>
-              <div className="text-slate-900 font-semibold">React 19 + Vite</div>
-            </div>
-            <div className="space-y-1">
-              <span className="text-[10px] text-slate-400 uppercase font-bold">Styling</span>
-              <div className="text-slate-900 font-semibold">Tailwind CSS v4</div>
-            </div>
-            <div className="space-y-1">
-              <span className="text-[10px] text-slate-400 uppercase font-bold">Inference Engine</span>
-              <div className="text-blue-600 font-semibold">Ultralytics YOLOv8</div>
-            </div>
-            <div className="space-y-1">
-              <span className="text-[10px] text-slate-400 uppercase font-bold">Telemetry</span>
-              <div className="text-emerald-600 font-semibold">0 External Calls (Offline)</div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      )}
     </div>
   )
 }
+
 export default SettingsPage

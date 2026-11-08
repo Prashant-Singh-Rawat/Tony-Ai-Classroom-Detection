@@ -1,65 +1,89 @@
 // frontend/src/components/Layout.tsx
-import React from 'react'
+// Professional University Classroom Layout
+import React, { useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
 
 export const Layout: React.FC = () => {
   const location = useLocation()
+  const [collapsed, setCollapsed] = useState(false)
 
   const getPageMeta = (pathname: string): { title: string; subtitle?: string } => {
     switch (pathname) {
       case '/':
       case '/dashboard':
         return {
-          title: 'Classroom Overview',
-          subtitle: 'Institutional analytics and session activity feed',
+          title: 'Administrator Dashboard',
+          subtitle: 'Institutional Overview & Real-time Operations',
+        }
+      case '/faculty':
+      case '/faculty/subjects':
+      case '/faculty/classrooms':
+      case '/faculty/upload':
+      case '/faculty/attendance-history':
+        return {
+          title: 'Faculty Dashboard',
+          subtitle: 'Welcome back, Dr. Robert Vance',
+        }
+      case '/invigilator':
+      case '/invigilator/halls':
+      case '/invigilator/start':
+      case '/invigilator/verify':
+      case '/invigilator/events':
+      case '/invigilator/review':
+      case '/invigilator/records':
+        return {
+          title: 'Examination Dashboard',
+          subtitle: 'Examination Supervision & Integrity Monitoring',
         }
       case '/live':
       case '/monitoring':
         return {
-          title: 'Live Classroom Workspace',
-          subtitle: 'Real-time multi-person pose detection, hand-raise analytics, and teacher tracking',
+          title: 'Live Classroom - CS-402 (CS-101)',
+          subtitle: 'Real-time multi-person pose detection & automated attendance',
         }
-      case '/analytics':
+      case '/students':
+      case '/attendance':
         return {
-          title: 'Classroom Analytics',
-          subtitle: 'Student participation telemetry, spatial heatmaps, and longitudinal trends',
+          title: 'Student Management',
+          subtitle: 'Register, manage and enroll student biometrics',
         }
-      case '/intelligence':
+      case '/lecture-notes':
         return {
-          title: 'Lecture Intelligence',
-          subtitle: 'Multimodal blackboard OCR extraction, audio transcripts, and key concepts',
+          title: 'AI Lecture Notes Generator',
+          subtitle: 'Upload lecture video to generate transcript, notes and study material',
         }
-      case '/ask':
+      case '/exam-monitoring':
         return {
-          title: 'Ask ClassVision',
-          subtitle: 'Grounded question answering across classroom sessions and transcripts',
+          title: 'Examination Monitoring - EX-2026-041',
+          subtitle: 'Live examination supervision, candidate verification & incident review',
         }
       case '/reports':
         return {
-          title: 'Evaluation Reports',
-          subtitle: 'Classroom metrics export, session archives, and accreditation summaries',
+          title: 'Reports & Analytics',
+          subtitle: 'Institutional reports, analytics and data exports',
+        }
+      case '/admin/institutional':
+      case '/admin/faculty':
+      case '/admin/invigilators':
+      case '/admin/departments':
+      case '/admin/courses':
+      case '/admin/classrooms':
+      case '/admin/users':
+        return {
+          title: 'Institutional Management',
+          subtitle: 'Departmental hierarchy, faculty & invigilator directories, classrooms and camera mounts',
         }
       case '/settings':
         return {
-          title: 'Settings & Privacy Controls',
-          subtitle: 'Edge hardware configuration, detection thresholds, and privacy masking',
-        }
-      case '/agents':
-        return {
-          title: 'Agent Command Center',
-          subtitle: 'Autonomous perception and evaluation pipeline controls',
-        }
-      case '/model-status':
-        return {
-          title: 'Data & Model Status',
-          subtitle: 'Local YOLOv8 weights, pipeline latency, and offline benchmarks',
+          title: 'System Settings',
+          subtitle: 'System parameters, camera feeds, privacy controls & edge telemetry',
         }
       default:
         return {
           title: 'ClassVision AI',
-          subtitle: 'Classroom Intelligence Platform',
+          subtitle: 'University Classroom Intelligence Platform',
         }
     }
   }
@@ -67,15 +91,25 @@ export const Layout: React.FC = () => {
   const { title, subtitle } = getPageMeta(location.pathname)
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-slate-50 text-slate-800 font-sans antialiased">
-      <Sidebar />
-      <div className="flex flex-1 flex-col overflow-hidden">
-        <Topbar title={title} subtitle={subtitle} />
-        <main className="flex-1 overflow-y-auto p-6">
-          <Outlet />
+    <div className="flex h-screen w-screen overflow-hidden bg-[#F5F7FB] text-[#172033] font-sans antialiased">
+      <Sidebar
+        collapsed={collapsed}
+        onToggleCollapse={() => setCollapsed(!collapsed)}
+      />
+      <div className="flex flex-1 flex-col overflow-hidden min-w-0">
+        <Topbar
+          title={title}
+          subtitle={subtitle}
+          onToggleSidebar={() => setCollapsed(!collapsed)}
+        />
+        <main className="flex-1 overflow-y-auto overflow-x-hidden p-6 md:p-8">
+          <div className="max-w-7xl mx-auto space-y-6">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>
   )
 }
+
 export default Layout

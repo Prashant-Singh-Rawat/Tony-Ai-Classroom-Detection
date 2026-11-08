@@ -1,0 +1,118 @@
+{
+  "genuine_count": 147,
+  "impostor_count": 7203,
+  "genuine_mean": 0.7480333053893378,
+  "genuine_std": 0.2067233074804255,
+  "impostor_mean": 0.12643491094211778,
+  "impostor_std": 0.08309519904788829,
+  "eer": 0.059975010412328195,
+  "eer_threshold": 0.26,
+  "operational_threshold": 0.42,
+  "operational_far": 0.000972,
+  "operational_frr": 0.068027,
+  "ambiguity_margin": 0.08,
+  "curve_points": [
+    {
+      "threshold": 0.1,
+      "FAR": 0.609607,
+      "FRR": 0.047619,
+      "TAR": 0.952381
+    },
+    {
+      "threshold": 0.15,
+      "FAR": 0.377482,
+      "FRR": 0.061224,
+      "TAR": 0.938776
+    },
+    {
+      "threshold": 0.2,
+      "FAR": 0.180758,
+      "FRR": 0.061224,
+      "TAR": 0.938776
+    },
+    {
+      "threshold": 0.25,
+      "FAR": 0.070804,
+      "FRR": 0.061224,
+      "TAR": 0.938776
+    },
+    {
+      "threshold": 0.3,
+      "FAR": 0.022629,
+      "FRR": 0.061224,
+      "TAR": 0.938776
+    },
+    {
+      "threshold": 0.35,
+      "FAR": 0.006942,
+      "FRR": 0.061224,
+      "TAR": 0.938776
+    },
+    {
+      "threshold": 0.4,
+      "FAR": 0.002499,
+      "FRR": 0.068027,
+      "TAR": 0.931973
+    },
+    {
+      "threshold": 0.45,
+      "FAR": 0.000555,
+      "FRR": 0.068027,
+      "TAR": 0.931973
+    },
+    {
+      "threshold": 0.5,
+      "FAR": 0.000555,
+      "FRR": 0.081633,
+      "TAR": 0.918367
+    },
+    {
+      "threshold": 0.55,
+      "FAR": 0.000416,
+      "FRR": 0.088435,
+      "TAR": 0.911565
+    },
+    {
+      "threshold": 0.6,
+      "FAR": 0.000416,
+      "FRR": 0.115646,
+      "TAR": 0.884354
+    },
+    {
+      "threshold": 0.65,
+      "FAR": 0.000278,
+      "FRR": 0.14966,
+      "TAR": 0.85034
+    },
+    {
+      "threshold": 0.7,
+      "FAR": 0.0,
+      "FRR": 0.210884,
+      "TAR": 0.789116
+    },
+    {
+      "threshold": 0.75,
+      "FAR": 0.0,
+      "FRR": 0.285714,
+      "TAR": 0.714286
+    },
+    {
+      "threshold": 0.8,
+      "FAR": 0.0,
+      "FRR": 0.421769,
+      "TAR": 0.578231
+    },
+    {
+      "threshold": 0.85,
+      "FAR": 0.0,
+      "FRR": 0.687075,
+      "TAR": 0.312925
+    },
+    {
+      "threshold": 0.9,
+      "FAR": 0.0,
+      "FRR": 0.952381,
+      "TAR": 0.047619
+    }
+  ]
+}

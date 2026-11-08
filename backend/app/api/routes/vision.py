@@ -39,6 +39,20 @@ def get_vision_status():
     return cv_service.get_status_info()
 
 
+@router.post("/model/switch")
+def switch_vision_model(payload: dict):
+    """Dynamically switch person detection or pose estimation models (e.g. yolo26n, yolov8n, yolo11n-pose)."""
+    detection_model = payload.get("detection_model") or payload.get("model_name")
+    pose_model = payload.get("pose_model") or payload.get("pose_model_name")
+
+    if detection_model:
+        cv_service.set_detection_model(detection_model)
+    if pose_model:
+        cv_service.set_pose_model(pose_model)
+
+    return cv_service.get_status_info()
+
+
 @router.get("/pose/status", response_model=PoseStatusResponse)
 def get_pose_status():
     """Returns YOLOv8n-pose pipeline readiness, checkpoint, and 17 COCO keypoints metadata."""

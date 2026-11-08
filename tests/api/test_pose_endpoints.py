@@ -38,7 +38,7 @@ def test_pose_status_endpoint(client):
 
     assert data["module"] == "computer_vision"
     assert data["submodule"] == "pose_estimation"
-    assert data["modelName"] == "yolov8n-pose"
+    assert data["modelName"] in ["yolov8n-pose", "yolo11n-pose", "yolo26n-pose"]
     assert data["status"] == "READY"
     assert data["readyForInference"] is True
     assert data["supportedKeypointsCount"] == 17
@@ -83,7 +83,7 @@ def test_pose_detect_blank_image(client):
     assert data["imageWidth"] == 320
     assert data["imageHeight"] == 240
     assert data["processingTimeMs"] > 0
-    assert data["modelName"] == "yolov8n-pose"
+    assert data["modelName"] in ["yolov8n-pose", "yolo11n-pose", "yolo26n-pose"]
     assert "postureCounts" in data
     assert isinstance(data["persons"], list)
 
@@ -117,7 +117,7 @@ def test_pose_detect_human_silhouette(client):
 
     assert data["imageWidth"] == 640
     assert data["imageHeight"] == 480
-    assert data["modelName"] == "yolov8n-pose"
+    assert data["modelName"] in ["yolov8n-pose", "yolo11n-pose", "yolo26n-pose"]
 
     # If persons are detected, check the 17 keypoints format
     if data["totalPersons"] > 0:
@@ -235,6 +235,6 @@ def test_occluded_keypoints_classification():
     img = np.zeros((480, 640, 3), dtype=np.uint8)
     res = cv_service.estimate_pose(img, confidence_threshold=0.5)
     assert res.totalPersons == 0
-    assert res.modelName == "yolov8n-pose"
+    assert res.modelName in ["yolov8n-pose", "yolo11n-pose", "yolo26n-pose"]
     assert res.inferenceDevice in ("cuda:0", "cpu")
 

@@ -30,6 +30,7 @@ import numpy as np
 from backend.app.schemas.detections import (
     ArmPostureGeometry,
     BoundingBox,
+    DetectedObjectBox,
     DetectionSummary,
     Keypoint,
     ObservablePosture,
@@ -64,6 +65,38 @@ def compute_box_iou(box1: List[float], box2: List[float]) -> float:
     return intersection / max(1.0, union)
 
 
+def suppress_duplicate_detections(detections: List[PersonPoseDetection], iou_thresh: float = 0.60) -> List[PersonPoseDetection]:
+    """Non-maximum suppression to prevent duplicate person bounding boxes."""
+    if len(detections) <= 1:
+        return detections
+
+    sorted_dets = sorted(detections, key=lambda d: d.confidence, reverse=True)
+    kept: List[PersonPoseDetection] = []
+
+    for det in sorted_dets:
+        det_box = [
+            float(det.bbox.x1 if det.bbox.x1 is not None else det.bbox.x),
+            float(det.bbox.y1 if det.bbox.y1 is not None else det.bbox.y),
+            float(det.bbox.x2 if det.bbox.x2 is not None else (det.bbox.x + det.bbox.width)),
+            float(det.bbox.y2 if det.bbox.y2 is not None else (det.bbox.y + det.bbox.height)),
+        ]
+        is_dup = False
+        for k in kept:
+            k_box = [
+                float(k.bbox.x1 if k.bbox.x1 is not None else k.bbox.x),
+                float(k.bbox.y1 if k.bbox.y1 is not None else k.bbox.y),
+                float(k.bbox.x2 if k.bbox.x2 is not None else (k.bbox.x + k.bbox.width)),
+                float(k.bbox.y2 if k.bbox.y2 is not None else (k.bbox.y + k.bbox.height)),
+            ]
+            if compute_box_iou(det_box, k_box) > iou_thresh:
+                is_dup = True
+                break
+        if not is_dup:
+            kept.append(det)
+
+    return kept
+
+
 class TrackedPerson:
     """Internal state machine and trajectory representation for an active anonymous track."""
 
@@ -91,6 +124,19 @@ class TrackedPerson:
         self.noise_frames_count: int = 0
         self.is_occluded: bool = False
 
+        # Phone and Activity State
+        self.phone_consecutive_frames: int = 0
+        self.detected_phone_conf: float = 0.0
+        self.has_phone: bool = False
+        self.activity_label: str = "NO_FLAG_OBSERVED"
+        self.status_color: str = "GREEN"
+
+        # Biometric Identity Association
+        self.verified_student_id: Optional[str] = None
+        self.verified_student_name: Optional[str] = None
+        self.verified_roll_no: Optional[str] = None
+        self.last_verified_time: float = 0.0
+
         # Event Tracking
         self.active_event: Optional[HandRaiseEventSchema] = None
         self.last_event_end_timestamp: float = -100.0
@@ -100,10 +146,25 @@ class TrackedPerson:
         self.first_seen_timestamp = timestamp_seconds
         self.last_seen_timestamp = timestamp_seconds
         self.last_seen_frame = frame_index
+        self.wall_clock_last_seen = time.time()
 
         # History buffer for smoothing
         self.state_history: deque[HandRaisingState] = deque(maxlen=30)
         self.state_history.append(self.state)
+
+    def set_verified_student(self, student_id: str, name: str, roll_no: str) -> None:
+        """Binds track to biometrically verified student identity."""
+        self.verified_student_id = student_id
+        self.verified_student_name = name
+        self.verified_roll_no = roll_no
+        self.last_verified_time = time.time()
+
+    def clear_verified_student(self) -> None:
+        """Clears biometric identity from this track."""
+        self.verified_student_id = None
+        self.verified_student_name = None
+        self.verified_roll_no = None
+        self.last_verified_time = 0.0
 
     def get_box_coords(self) -> List[float]:
         return [
@@ -146,14 +207,14 @@ class TemporalTracker:
         keypoint_confidence_threshold: float = 0.40,
         elevation_margin_px: float = 15.0,
         min_raised_frames: int = 2,
-        max_missing_frames: int = 90,
+        max_missing_frames: int = 300,
         cooldown_seconds: float = 1.0,
         iou_match_threshold: float = 0.20,
     ) -> None:
         self.keypoint_conf_thresh = keypoint_confidence_threshold
         self.elevation_margin_px = elevation_margin_px
         self.min_raised_frames = min_raised_frames
-        self.max_missing_frames = max_missing_frames
+        self.max_missing_frames = min(max_missing_frames, 15)  # Fast track pruning when person leaves (max 15 frames)
         self.cooldown_seconds = cooldown_seconds
         self.iou_match_thresh = iou_match_threshold
 
@@ -220,6 +281,9 @@ class TemporalTracker:
         if video_height is not None:
             self.video_height = video_height
 
+        # Suppress duplicate person bounding boxes (NMS)
+        pose_detections = suppress_duplicate_detections(pose_detections, iou_thresh=0.60)
+
         # 1. Associate Detections with Active Tracks
         matched_pairs, unmatched_dets, unmatched_tracks = self._associate_detections(pose_detections)
 
@@ -235,7 +299,7 @@ class TemporalTracker:
 
         # 3. Handle Unmatched Detections -> Initiate New Tracks
         for det in unmatched_dets:
-            track_id = f"track_{self.next_track_idx:03d}"
+            track_id = f"anon_{self.next_track_idx:03d}"
             self.next_track_idx += 1
             new_track = TrackedPerson(
                 track_id=track_id,
@@ -276,8 +340,91 @@ class TemporalTracker:
         for track_id in expired_track_ids:
             del self.tracks[track_id]
 
-        active_track_states = [track.to_schema() for track in self.tracks.values()]
+        active_track_states = [track.to_schema() for track in self.tracks.values() if not track.is_occluded]
         return active_track_states, newly_completed_events
+
+    def prune_stale_tracks(self, max_idle_seconds: float = 2.5) -> None:
+        """Prunes tracks that haven't received a detection update within max_idle_seconds."""
+        now = time.time()
+        to_delete = []
+        for tid, trk in list(self.tracks.items()):
+            if (now - getattr(trk, "wall_clock_last_seen", now)) > max_idle_seconds:
+                to_delete.append(tid)
+        for tid in to_delete:
+            self.tracks.pop(tid, None)
+
+    def associate_objects_with_tracks(
+        self,
+        detected_objects: List[DetectedObjectBox],
+    ) -> List[DetectedObjectBox]:
+        """
+        Associates detected objects (e.g. mobile phones) with active tracks.
+        Performs spatial containment check and temporal confirmation.
+        """
+        active_tracks = [t for t in self.tracks.values() if not t.is_occluded]
+        seen_phone_tracks = set()
+
+        for obj in detected_objects:
+            if obj.className == "cell phone":
+                obj_cx = (obj.x_px + (obj.w_px / 2.0)) if (obj.x_px is not None and obj.w_px is not None) else None
+                obj_cy = (obj.y_px + (obj.h_px / 2.0)) if (obj.y_px is not None and obj.h_px is not None) else None
+
+                best_track = None
+                best_dist = float("inf")
+
+                for t in active_tracks:
+                    b_coords = t.get_box_coords()
+                    pad_w = (b_coords[2] - b_coords[0]) * 0.20
+                    pad_h = (b_coords[3] - b_coords[1]) * 0.20
+                    expanded_box = [
+                        b_coords[0] - pad_w,
+                        b_coords[1] - pad_h,
+                        b_coords[2] + pad_w,
+                        b_coords[3] + pad_h,
+                    ]
+
+                    if obj_cx is not None and obj_cy is not None:
+                        if (expanded_box[0] <= obj_cx <= expanded_box[2]) and (expanded_box[1] <= obj_cy <= expanded_box[3]):
+                            t_cent = t.get_centroid()
+                            dist = math.hypot(t_cent[0] - obj_cx, t_cent[1] - obj_cy)
+                            if dist < best_dist:
+                                best_dist = dist
+                                best_track = t
+
+                if best_track:
+                    obj.associatedTrackId = best_track.track_id
+                    seen_phone_tracks.add(best_track.track_id)
+                    best_track.has_phone = True
+                    best_track.detected_phone_conf = obj.confidence
+                    best_track.phone_consecutive_frames += 1
+
+                    if best_track.phone_consecutive_frames >= 2:
+                        if best_track.detected_phone_conf >= 0.30:
+                            obj.label = "PHONE DETECTED"
+                            obj.statusColor = "RED"
+                            best_track.activity_label = "PHONE_VISIBLE"
+                            best_track.status_color = "RED"
+                        else:
+                            obj.label = "POSSIBLE PHONE — REVIEW REQUIRED"
+                            obj.statusColor = "ORANGE"
+                            best_track.activity_label = "POSSIBLE_PHONE_REVIEW"
+                            best_track.status_color = "ORANGE"
+                    else:
+                        obj.label = "POSSIBLE PHONE — REVIEW REQUIRED"
+                        obj.statusColor = "ORANGE"
+                        best_track.activity_label = "POSSIBLE_PHONE_REVIEW"
+                        best_track.status_color = "ORANGE"
+
+        # Decay phone consecutive frames for tracks that did not have a phone in this frame
+        for t in active_tracks:
+            if t.track_id not in seen_phone_tracks:
+                t.has_phone = False
+                t.phone_consecutive_frames = max(0, t.phone_consecutive_frames - 1)
+                if t.phone_consecutive_frames == 0 and t.activity_label in ("PHONE_VISIBLE", "POSSIBLE_PHONE_REVIEW"):
+                    t.activity_label = "NO_FLAG_OBSERVED"
+                    t.status_color = "GREEN"
+
+        return detected_objects
 
     # ---------------------------------------------------------------------------
     # Track Association (IoU + Centroid Distance)
@@ -316,8 +463,8 @@ class TemporalTracker:
                 dist_norm = math.hypot(t_cx - d_cx, t_cy - d_cy) / max(t_w, t_h)
                 proximity = max(0.0, 1.0 - dist_norm)
 
-                # Similarity score in [0.0, 1.0]
-                similarity = 0.7 * iou + 0.3 * proximity
+                # Similarity score in [0.0, 1.0] (balanced IoU and centroid proximity for occlusion robustness)
+                similarity = 0.6 * iou + 0.4 * proximity
                 cost_matrix[t_i, d_i] = similarity
 
         matched_pairs: List[Tuple[str, PersonPoseDetection]] = []
@@ -368,6 +515,7 @@ class TemporalTracker:
         track.total_frames_tracked += 1
         track.last_seen_timestamp = t_sec
         track.last_seen_frame = frame_idx
+        track.wall_clock_last_seen = time.time()
 
         return self._update_track_fsm(track, det, t_sec, frame_idx, db_session)
 

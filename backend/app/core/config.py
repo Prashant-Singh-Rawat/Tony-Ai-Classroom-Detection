@@ -93,6 +93,12 @@ class Settings(BaseSettings):
     # Logging
     log_level: str = Field(default="INFO", alias="LOG_LEVEL")
 
+    # OpenRouter AI API (for Qwen3-VL and Qwen text models)
+    openrouter_api_key: str = Field(default="", alias="OPENROUTER_API_KEY")
+    openrouter_base_url: str = Field(default="https://openrouter.ai/api/v1", alias="OPENROUTER_BASE_URL")
+    qwen_vl_model: str = Field(default="qwen/qwen2.5-vl-72b-instruct", alias="QWEN_VL_MODEL")
+    qwen_text_model: str = Field(default="qwen/qwen2.5-72b-instruct", alias="QWEN_TEXT_MODEL")
+
     model_config = SettingsConfigDict(
         env_file=str(REPO_ROOT / ".env"),
         env_file_encoding="utf-8",

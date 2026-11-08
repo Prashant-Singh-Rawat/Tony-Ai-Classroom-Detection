@@ -43,6 +43,40 @@ class BoundingBox(CamelModel):
     activityEvidence: Optional[str] = None
     detectedObjects: Optional[List[str]] = None
     statusColor: Optional[str] = "GREEN"  # GREEN, RED, ORANGE, BLUE, YELLOW
+    studentName: Optional[str] = None
+    rollNo: Optional[str] = None
+    verificationStatus: Optional[str] = None  # "FACE_MATCH_CONFIRMED" | "QR_VERIFIED" | "TEACHER_VERIFIED" | "NOT_IDENTIFIED" | "IDENTITY_NOT_VERIFIED"
+    isPresent: Optional[bool] = None
+    recognitionConfidence: Optional[float] = None
+    faceDetected: Optional[bool] = None
+    verificationMethod: Optional[str] = None
+    headDirection: Optional[str] = "FORWARD"  # FORWARD | LEFT | RIGHT | DOWN | UP | EXTREME_TURN | FACING_BOARD | UNCERTAIN
+    yaw: Optional[float] = None
+    pitch: Optional[float] = None
+    roll: Optional[float] = None
+    boardFacing: Optional[bool] = None
+    sustainedDownSeconds: Optional[float] = None
+    sustainedTurnSeconds: Optional[float] = None
+
+
+class DetectedObjectBox(CamelModel):
+    """Normalized object bounding box for mobile phones, laptops, and books."""
+
+    id: str
+    className: str = "cell phone"
+    label: str = "PHONE DETECTED"
+    confidence: float = Field(..., ge=0.0, le=1.0)
+    x: float = Field(..., description="Percentage X offset [0-100]")
+    y: float = Field(..., description="Percentage Y offset [0-100]")
+    w: float = Field(..., description="Percentage width [0-100]")
+    h: float = Field(..., description="Percentage height [0-100]")
+    x_px: Optional[float] = None
+    y_px: Optional[float] = None
+    w_px: Optional[float] = None
+    h_px: Optional[float] = None
+    associatedTrackId: Optional[str] = None
+    statusColor: str = "RED"  # RED, ORANGE, BLUE
+    timestamp: Optional[str] = None
 
 
 class PersonDetection(CamelModel):
@@ -59,6 +93,21 @@ class PersonDetection(CamelModel):
     y1: float
     x2: float
     y2: float
+    studentName: Optional[str] = None
+    rollNo: Optional[str] = None
+    verificationStatus: Optional[str] = None
+    isPresent: Optional[bool] = None
+    statusColor: Optional[str] = None
+    recognitionConfidence: Optional[float] = None
+    faceDetected: Optional[bool] = None
+    verificationMethod: Optional[str] = None
+    headDirection: Optional[str] = "FORWARD"  # FORWARD | LEFT | RIGHT | DOWN | UP | EXTREME_TURN | FACING_BOARD | UNCERTAIN
+    yaw: Optional[float] = None
+    pitch: Optional[float] = None
+    roll: Optional[float] = None
+    boardFacing: Optional[bool] = None
+    sustainedDownSeconds: Optional[float] = None
+    sustainedTurnSeconds: Optional[float] = None
 
 
 class DetectionSummary(CamelModel):
@@ -71,6 +120,7 @@ class DetectionSummary(CamelModel):
     needsReviewCount: int = 0
     boxes: List[BoundingBox] = []
     detections: List[PersonDetection] = []
+    detectedObjects: List[DetectedObjectBox] = Field(default_factory=list)
     imageWidth: Optional[int] = None
     imageHeight: Optional[int] = None
     processingTimeMs: float = 0.0
@@ -91,6 +141,7 @@ class VideoFrameSummary(CamelModel):
     personCount: int
     detections: List[PersonDetection] = []
     boxes: List[BoundingBox] = []
+    detectedObjects: List[DetectedObjectBox] = []
     handRaisedCount: int = 0
     needsReviewCount: int = 0
     decodingTimeMs: Optional[float] = None
@@ -149,6 +200,7 @@ class WebSocketDetectionMessage(CamelModel):
     sessionId: str = Field(..., alias="sessionId")
     timestamp: str
     detections: list[BoundingBox] = []
+    detectedObjects: List[DetectedObjectBox] = Field(default_factory=list)
     status: str = "DEMO_DATA"
     totalPersons: Optional[int] = None
     activeHandRaises: Optional[int] = None
@@ -167,6 +219,14 @@ class WebSocketDetectionMessage(CamelModel):
     dbPersistenceStatus: str = "CONNECTED"
     dbErrorMessage: Optional[str] = None
     privacySafeguards: Optional[Dict[str, Any]] = None
+    clientTimestamp: Optional[float] = None
+    poseLatencyMs: Optional[float] = None
+    phoneLatencyMs: Optional[float] = None
+    faceLatencyMs: Optional[float] = None
+    trackingLatencyMs: Optional[float] = None
+    gpuMemoryMb: Optional[float] = None
+    droppedFramesCount: Optional[int] = None
+    activeSchedule: Optional[Dict[str, Any]] = None
 
 
 class ArmPostureGeometry(CamelModel):
@@ -221,7 +281,7 @@ class PersonPoseDetection(CamelModel):
     posture: ObservablePosture = ObservablePosture.ARMS_NOT_RAISED
     postureReason: str = ""
     keypoints: List[PoseKeypoint] = Field(default_factory=list)
-    geometry: PoseGeometry
+    geometry: Optional[PoseGeometry] = None
 
 
 class PoseDetectionResponse(CamelModel):

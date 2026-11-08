@@ -15,6 +15,7 @@ Key Capabilities:
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
 import io
 import os
 import tempfile
@@ -30,6 +31,7 @@ from backend.app.schemas.common import DataStatus, HandRaiseClass
 from backend.app.schemas.detections import (
     ArmPostureGeometry,
     BoundingBox,
+    DetectedObjectBox,
     DetectionSummary,
     Keypoint,
     ObservablePosture,
@@ -71,13 +73,15 @@ COCO_KEYPOINTS = [
 
 
 class ComputerVisionService:
-    """Manages YOLOv8n person detection and video inference pipelines."""
+    """Manages YOLOv8n / YOLO26n person detection and video inference pipelines."""
 
     def __init__(self) -> None:
         self.status: DataStatus = DataStatus.READY
-        self.model_name: str = "yolov8n"
+        self.model_name: str = os.environ.get("CV_DETECTION_MODEL", "yolo26n")
         self._yolo_model = None
         self._pose_model = None
+        self._pose_model_name: str = os.environ.get("CV_POSE_MODEL", "yolo26n-pose")
+        self._v8_fallback_model = None
 
     def get_device(self) -> str:
         """Determines whether CUDA GPU is available or falls back to CPU."""
@@ -110,8 +114,15 @@ class ComputerVisionService:
             "module": "computer_vision",
             "model_name": self.model_name,
             "status": "READY",
-            "active_checkpoint": "yolov8n.pt (COCO Pretrained Person Detector)",
-            "supported_models": ["yolov8n-person", "yolov8n-pose"],
+            "active_checkpoint": f"{self.model_name}.pt (COCO Pretrained Person Detector)",
+            "supported_models": [
+                "yolov8n-person",
+                "yolo26n-person",
+                "yolo11n-pose",
+                "yolo26n-pose",
+                "yolov8n-pose",
+            ],
+            "active_pose_model": self._pose_model_name,
             "ready_for_inference": True,
             "inference_device": device,
             "cuda_available": device.startswith("cuda"),
@@ -137,20 +148,62 @@ class ComputerVisionService:
         return filename
 
     def _get_yolo(self):
-        """Lazy loader for YOLOv8n person detector."""
+        """Lazy loader for person detector (configurable: yolo26n or yolov8n)."""
         if self._yolo_model is None:
             from ultralytics import YOLO
-            ckpt = self._resolve_checkpoint_path("yolov8n.pt")
-            self._yolo_model = YOLO(ckpt)
+            target_ckpt = f"{self.model_name}.pt" if not self.model_name.endswith(".pt") else self.model_name
+            ckpt = self._resolve_checkpoint_path(target_ckpt)
+            try:
+                self._yolo_model = YOLO(ckpt)
+            except Exception:
+                fallback_ckpt = self._resolve_checkpoint_path("yolov8n.pt")
+                self._yolo_model = YOLO(fallback_ckpt)
+                self.model_name = "yolov8n"
         return self._yolo_model
 
+    def _get_fallback_v8(self):
+        """Lazy loader for YOLOv8n fallback model on occluded classroom scenes."""
+        if self._v8_fallback_model is None:
+            from ultralytics import YOLO
+            ckpt = self._resolve_checkpoint_path("yolov8n.pt")
+            self._v8_fallback_model = YOLO(ckpt)
+        return self._v8_fallback_model
+
     def _get_pose(self):
-        """Lazy loader for YOLOv8n-pose detector."""
+        """Lazy loader for pose detector (configurable: yolo26n-pose, yolo11n-pose, yolov8n-pose)."""
         if self._pose_model is None:
             from ultralytics import YOLO
-            ckpt = self._resolve_checkpoint_path("yolov8n-pose.pt")
-            self._pose_model = YOLO(ckpt)
+            target = f"{self._pose_model_name}.pt" if not self._pose_model_name.endswith(".pt") else self._pose_model_name
+            candidates = [target, "yolo26n-pose.pt", "yolo11n-pose.pt", "yolov8n-pose.pt"]
+            loaded = False
+            for cand in candidates:
+                try:
+                    ckpt = self._resolve_checkpoint_path(cand)
+                    self._pose_model = YOLO(ckpt)
+                    self._pose_model_name = cand.replace(".pt", "")
+                    loaded = True
+                    break
+                except Exception:
+                    continue
+            if not loaded:
+                raise RuntimeError("Failed to load any pose model checkpoint.")
         return self._pose_model
+
+    def set_detection_model(self, model_name: str) -> str:
+        """Dynamically switch active person detection model."""
+        clean_name = model_name.replace(".pt", "").lower()
+        self.model_name = clean_name
+        self._yolo_model = None
+        self._get_yolo()
+        return self.model_name
+
+    def set_pose_model(self, model_name: str) -> str:
+        """Dynamically switch active pose estimation model."""
+        clean_name = model_name.replace(".pt", "").lower()
+        self._pose_model_name = clean_name
+        self._pose_model = None
+        self._get_pose()
+        return self._pose_model_name
 
     def _load_image(self, image_input: bytes | np.ndarray) -> np.ndarray:
         """Converts raw bytes or numpy array to BGR OpenCV image."""
@@ -278,6 +331,63 @@ class ComputerVisionService:
                     status="NOT_RAISED",
                 ))
 
+        # Seated Classroom Fallback: If primary detector yielded 0 persons (e.g. heavy desk occlusion)
+        if len(detections) == 0:
+            try:
+                fb_model = self._get_fallback_v8()
+                fb_results = fb_model(
+                    img,
+                    classes=[0],
+                    conf=min(confidence_threshold, 0.15),
+                    imgsz=imgsz,
+                    device=device,
+                    verbose=False,
+                )
+                if fb_results and len(fb_results) > 0 and fb_results[0].boxes:
+                    for box in fb_results[0].boxes:
+                        coords = box.xyxy[0].cpu().numpy()
+                        conf = float(box.conf[0].cpu().numpy())
+                        cls_id = int(box.cls[0].cpu().numpy()) if hasattr(box, "cls") and box.cls is not None else 0
+                        if cls_id == 0 and conf >= min(confidence_threshold, 0.15):
+                            x1, y1, x2, y2 = coords
+                            person_id = f"anon_{person_idx:03d}"
+                            person_idx += 1
+                            width = max(1.0, float(x2 - x1))
+                            height = max(1.0, float(y2 - y1))
+                            detections.append(PersonDetection(
+                                id=person_id,
+                                className="person",
+                                confidence=round(conf, 3),
+                                x=round(float(x1), 1),
+                                y=round(float(y1), 1),
+                                width=round(width, 1),
+                                height=round(height, 1),
+                                x1=round(float(x1), 1),
+                                y1=round(float(y1), 1),
+                                x2=round(float(x2), 1),
+                                y2=round(float(y2), 1),
+                            ))
+                            x_pct = max(0.0, min(100.0, (float(x1) / w) * 100))
+                            y_pct = max(0.0, min(100.0, (float(y1) / h) * 100))
+                            w_pct = max(0.0, min(100.0, (width / w) * 100))
+                            h_pct = max(0.0, min(100.0, (height / h) * 100))
+                            bounding_boxes.append(BoundingBox(
+                                id=person_id,
+                                personId=person_idx - 1,
+                                classId=1,
+                                className=HandRaiseClass.HAND_NOT_RAISED,
+                                confidence=round(conf, 3),
+                                x=round(x_pct, 2),
+                                y=round(y_pct, 2),
+                                w=round(w_pct, 2),
+                                h=round(h_pct, 2),
+                                width=round(width, 1),
+                                height=round(height, 1),
+                                status="NOT_RAISED",
+                            ))
+            except Exception:
+                pass
+
         # Explainable activity recognition for Person mode
         from backend.app.services.activity_recognition.service import activity_service
         bounding_boxes, _ = activity_service.analyze_frame(
@@ -302,7 +412,7 @@ class ComputerVisionService:
             imageHeight=h,
             processingTimeMs=elapsed_ms,
             processingFps=fps,
-            modelName="yolov8n",
+            modelName=self.model_name,
             modelStatus="READY",
             inferenceDevice=device,
             dataSource="REAL_PROCESSING",
@@ -317,6 +427,197 @@ class ComputerVisionService:
     ) -> DetectionSummary:
         """Alias for detect_persons_yolov8n maintaining compatibility."""
         return self.detect_persons_yolov8n(frame_data, confidence_threshold=confidence_threshold)
+
+    def detect_classroom_objects(
+        self,
+        image_input: bytes | np.ndarray,
+        confidence_threshold: float = 0.20,
+        imgsz: int = 640,
+        person_boxes: Optional[List[Any]] = None,
+    ) -> List[DetectedObjectBox]:
+        """
+        Dedicated Classroom Object Detection (Cell Phone, Laptop, Book).
+        Uses YOLO targeting:
+        - Class 67: cell phone
+        - Class 63: laptop
+        - Class 73: book
+        Includes dual-pass high-resolution crop detection for small handheld phones,
+        CUDA OOM protection, and graceful fallback to CPU.
+        """
+        img = self._load_image(image_input)
+        h, w = img.shape[:2]
+
+        model = self._get_yolo()
+        device = self.get_device()
+
+        target_classes = [67, 63, 73]
+        effective_conf = min(confidence_threshold, 0.20)
+
+        try:
+            results = model(
+                img,
+                classes=target_classes,
+                conf=effective_conf,
+                imgsz=imgsz,
+                device=device,
+                verbose=False,
+            )
+        except RuntimeError as e:
+            if "out of memory" in str(e).lower():
+                results = model(
+                    img,
+                    classes=target_classes,
+                    conf=effective_conf,
+                    imgsz=imgsz,
+                    device="cpu",
+                    verbose=False,
+                )
+                device = "cpu"
+            else:
+                logger.warning("Object detection model error: %s", e)
+                return []
+        except Exception as e:
+            logger.warning("Object detection exception: %s", e)
+            return []
+
+        detected_objects: List[DetectedObjectBox] = []
+        seen_phone_boxes = []
+
+        if results and len(results) > 0 and results[0].boxes is not None:
+            obj_idx = 1
+            for box in results[0].boxes:
+                coords = box.xyxy[0].cpu().numpy()
+                conf = float(box.conf[0].cpu().numpy())
+                cls_id = int(box.cls[0].cpu().numpy()) if hasattr(box, "cls") and box.cls is not None else 67
+                x1, y1, x2, y2 = coords
+                width_px = max(1.0, float(x2 - x1))
+                height_px = max(1.0, float(y2 - y1))
+
+                x_pct = max(0.0, min(100.0, (float(x1) / w) * 100))
+                y_pct = max(0.0, min(100.0, (float(y1) / h) * 100))
+                w_pct = max(0.0, min(100.0, (width_px / w) * 100))
+                h_pct = max(0.0, min(100.0, (height_px / h) * 100))
+
+                if cls_id == 67:
+                    class_name = "cell phone"
+                    seen_phone_boxes.append((x1, y1, x2, y2))
+                    if conf >= 0.30:
+                        label = "PHONE DETECTED"
+                        color = "RED"
+                    else:
+                        label = "POSSIBLE PHONE — REVIEW REQUIRED"
+                        color = "ORANGE"
+                elif cls_id == 63:
+                    class_name = "laptop"
+                    label = "LAPTOP DETECTED"
+                    color = "BLUE"
+                elif cls_id == 73:
+                    class_name = "book"
+                    label = "BOOK DETECTED"
+                    color = "BLUE"
+                else:
+                    class_name = "object"
+                    label = "OBJECT DETECTED"
+                    color = "BLUE"
+
+                obj_id = f"obj_{class_name.replace(' ', '_')}_{obj_idx:02d}"
+                obj_idx += 1
+
+                detected_objects.append(DetectedObjectBox(
+                    id=obj_id,
+                    className=class_name,
+                    label=label,
+                    confidence=round(conf, 3),
+                    x=round(x_pct, 2),
+                    y=round(y_pct, 2),
+                    w=round(w_pct, 2),
+                    h=round(h_pct, 2),
+                    x_px=round(float(x1), 1),
+                    y_px=round(float(y1), 1),
+                    w_px=round(width_px, 1),
+                    h_px=round(height_px, 1),
+                    statusColor=color,
+                    timestamp=datetime.now(timezone.utc).isoformat(),
+                ))
+
+        # Dual-Pass: Targeted crop detection for small handheld phones in desk/lap zone
+        if person_boxes and len(person_boxes) > 0:
+            for p_idx, pb in enumerate(person_boxes):
+                # Extract coordinates from PersonDetection or list
+                if hasattr(pb, "x1") and hasattr(pb, "y1") and hasattr(pb, "x2") and hasattr(pb, "y2"):
+                    px1, py1, px2, py2 = pb.x1, pb.y1, pb.x2, pb.y2
+                elif isinstance(pb, (list, tuple)) and len(pb) == 4:
+                    px1, py1, px2, py2 = pb
+                else:
+                    continue
+
+                pw = px2 - px1
+                ph = py2 - py1
+                if pw < 50 or ph < 70:
+                    continue
+
+                # Crop lower 65% of person (desk/hands/lap region)
+                cy1 = max(0, int(py1 + 0.35 * ph))
+                cy2 = min(h, int(py2 + 0.05 * ph))
+                cx1 = max(0, int(px1 - 0.1 * pw))
+                cx2 = min(w, int(px2 + 0.1 * pw))
+
+                if (cy2 - cy1) < 40 or (cx2 - cx1) < 40:
+                    continue
+
+                # Check if phone already detected here in full frame
+                already_has_phone = any(
+                    (cx1 <= (bx[0] + bx[2])/2 <= cx2 and cy1 <= (bx[1] + bx[3])/2 <= cy2)
+                    for bx in seen_phone_boxes
+                )
+                if already_has_phone:
+                    continue
+
+                crop_img = img[cy1:cy2, cx1:cx2]
+                try:
+                    c_res = model(
+                        crop_img,
+                        classes=[67],  # cell phone only
+                        conf=0.15,     # sensitive on targeted crop
+                        imgsz=320,
+                        device=device,
+                        verbose=False,
+                    )
+                    if c_res and len(c_res) > 0 and c_res[0].boxes is not None:
+                        for c_box in c_res[0].boxes:
+                            c_coords = c_box.xyxy[0].cpu().numpy()
+                            c_conf = float(c_box.conf[0].cpu().numpy())
+                            fx1 = cx1 + float(c_coords[0])
+                            fy1 = cy1 + float(c_coords[1])
+                            fx2 = cx1 + float(c_coords[2])
+                            fy2 = cy1 + float(c_coords[3])
+                            fw = max(1.0, fx2 - fx1)
+                            fh = max(1.0, fy2 - fy1)
+
+                            seen_phone_boxes.append((fx1, fy1, fx2, fy2))
+                            c_label = "PHONE DETECTED (HIGH-RES CROP)" if c_conf >= 0.25 else "POSSIBLE PHONE — REVIEW REQUIRED"
+                            c_color = "RED" if c_conf >= 0.25 else "ORANGE"
+
+                            detected_objects.append(DetectedObjectBox(
+                                id=f"obj_cell_phone_crop_{p_idx:02d}",
+                                className="cell phone",
+                                label=c_label,
+                                confidence=round(c_conf, 3),
+                                x=round((fx1 / w) * 100, 2),
+                                y=round((fy1 / h) * 100, 2),
+                                w=round((fw / w) * 100, 2),
+                                h=round((fh / h) * 100, 2),
+                                x_px=round(fx1, 1),
+                                y_px=round(fy1, 1),
+                                w_px=round(fw, 1),
+                                h_px=round(fh, 1),
+                                statusColor=c_color,
+                                timestamp=datetime.now(timezone.utc).isoformat(),
+                            ))
+                except Exception:
+                    pass
+
+        return detected_objects
 
     def apply_privacy_blur(
         self,
@@ -458,7 +759,7 @@ class ComputerVisionService:
         total_decoding_time = 0.0
         total_inference_time = 0.0
 
-        model_name = "yolov8n-pose" if detect_pose else "yolov8n"
+        model_name = self._pose_model_name if detect_pose else self.model_name
 
         try:
             while True:
@@ -598,6 +899,26 @@ class ComputerVisionService:
                         frame_detections = det_summary.detections
                         frame_boxes = det_summary.boxes
 
+                    # Unified Classroom Object Detection (Cell Phone, Laptop, Book)
+                    detected_objects = []
+                    try:
+                        detected_objects = self.detect_classroom_objects(
+                            frame,
+                            confidence_threshold=confidence_threshold,
+                            imgsz=imgsz,
+                        )
+                        if enable_tracking and detect_pose and detected_objects:
+                            from backend.app.services.tracking.temporal_tracker import temporal_tracker
+                            temporal_tracker.associate_objects_with_tracks(detected_objects)
+                            for fb in frame_boxes:
+                                t_person = temporal_tracker.tracks.get(fb.id)
+                                if t_person and t_person.has_phone:
+                                    fb.activityLabel = t_person.activity_label or "PHONE_VISIBLE"
+                                    fb.statusColor = t_person.status_color or "RED"
+                                    fb.status = "PHONE_VISIBLE"
+                    except Exception:
+                        pass
+
                     t_inf_end = time.perf_counter()
                     inf_elapsed = t_inf_end - t_inf_start
                     total_inference_time += inf_elapsed
@@ -609,6 +930,7 @@ class ComputerVisionService:
                         personCount=count,
                         detections=frame_detections,
                         boxes=frame_boxes,
+                        detectedObjects=detected_objects,
                         handRaisedCount=hr_count,
                         needsReviewCount=nr_count,
                         decodingTimeMs=round(dec_elapsed * 1000, 2),
@@ -982,7 +1304,7 @@ class ComputerVisionService:
             imageHeight=h,
             processingTimeMs=elapsed_ms,
             processingFps=fps,
-            modelName="yolov8n-pose",
+            modelName=self._pose_model_name,
             modelStatus="READY",
             inferenceDevice=self.get_device(),
             dataSource="REAL_PROCESSING",
@@ -1208,7 +1530,7 @@ class ComputerVisionService:
             imageHeight=h,
             processingTimeMs=elapsed_ms,
             processingFps=fps,
-            modelName="yolov8n-pose",
+            modelName=self._pose_model_name,
             modelStatus="READY",
             inferenceDevice=device,
             postureCounts=posture_counts,
@@ -1244,8 +1566,8 @@ class ComputerVisionService:
         return PoseStatusResponse(
             module="computer_vision",
             submodule="pose_estimation",
-            modelName="yolov8n-pose",
-            activeCheckpoint="yolov8n-pose.pt (COCO Pretrained 17-Keypoint Pose)",
+            modelName=self._pose_model_name,
+            activeCheckpoint=f"{self._pose_model_name}.pt (COCO Pretrained 17-Keypoint Pose)",
             status="READY",
             readyForInference=True,
             inferenceDevice=device,

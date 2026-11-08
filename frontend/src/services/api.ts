@@ -132,6 +132,46 @@ export interface ClassVisionApi {
   getDefaultPdfDownloadUrl(): string
   getDefaultPdfPreviewUrl(): string
   getLatestLectureJob(): Promise<LectureJobResults>
+  getLectureHistory(): Promise<import('../types').LectureHistoryResponse>
+  updateLectureNotes(jobId: string, notes: any): Promise<any>
+  regenerateLectureNotes(jobId: string): Promise<any>
+  regenerateChapter(jobId: string, chapterIdx: number): Promise<any>
+  getLectureVideoUrl(jobId: string): string
+  // Dataset, Verification & Attendance
+  getDatasetSummary(): Promise<{ total_students: number; students: import('../types').StudentDatasetItem[] }>
+  getStudentPhotos(anonymousId: string): Promise<{ anonymous_id: string; photos: import('../types').StudentPhotoAnnotation[] }>
+  verifyPhotoOrientation(processedFileName: string, label: string): Promise<any>
+  getSessionAttendance(sessionId: string): Promise<import('../types').SessionAttendanceSummary>
+  updateAttendance(sessionId: string, studentId: string, isPresent: boolean, verificationStatus?: string, notes?: string): Promise<any>
+  checkInStudent(rollNo: string, sessionId: string, verifiedMethod?: string, anonymousTrackId?: string): Promise<any>
+  associateStudentTrack(studentIdOrRoll: string, anonymousTrackId: string, sessionId?: string, verifiedMethod?: string): Promise<any>
+  getDatasetActiveTracks(sessionId?: string): Promise<import('../types').ActiveTracksResponse>
+  unlinkTrack(studentId: string, sessionId?: string): Promise<any>
+  resetSessionTracks(sessionId?: string): Promise<any>
+  startNewSession(sessionName?: string): Promise<any>
+  checkPhotoQuality(photoBase64: string): Promise<import('../types').PhotoQualityResponse>
+  captureRegisterStudent(data: import('../types').StudentCaptureRegisterData): Promise<any>
+  getStudentProfile(studentId: string): Promise<import('../types').StudentProfileData>
+  updateStudentProfile(studentId: string, data: any): Promise<any>
+  deleteStudentProfile(studentId: string): Promise<any>
+  getStudentByRoll(rollNo: string): Promise<any>
+  rescanStudentPhotos(payload: any): Promise<any>
+  getStudentQRCredential(studentId: string): Promise<import('../types').QRCredentialResponse>
+  regenerateQRCredential(studentId: string, operator?: string): Promise<any>
+  revokeQRCredential(studentId: string, operator?: string): Promise<any>
+  verifyQRToken(token: string, sessionId?: string, preferredTrackId?: string): Promise<import('../types').QRVerifyResponse>
+  getStudentAuditLogs(studentId: string): Promise<import('../types').StudentAuditLogsResponse>
+  // Autonomous Face Recognition & Biometric Governance
+  grantBiometricConsent(studentId: string, authorizedBy?: string, consentText?: string): Promise<any>
+  revokeBiometricConsent(studentId: string, authorizedBy?: string): Promise<any>
+  getBiometricConsentStatus(studentId: string): Promise<import('../types').BiometricConsentStatus>
+  enrollStudentFace(payload: any): Promise<any>
+  rescanStudentFace(payload: any): Promise<any>
+  getStudentFaceTemplates(studentId: string): Promise<any>
+  getStudentFaceHistory(studentId: string): Promise<any>
+  recognizeFrameFace(payload: any): Promise<any>
+  getFaceRecognitionStats(): Promise<import('../types').FaceRecognitionStats>
+  getFaceDiagnostics(): Promise<any>
 }
 
 /**
@@ -249,7 +289,19 @@ export class DemoClassVisionApi implements ClassVisionApi {
   }
 
   async getRealtimeDetections(_sessionId?: string): Promise<BoundingBox[]> {
-    return DEMO_BOUNDING_BOXES
+    return [
+      {
+        id: 'box_001',
+        personId: 'student_001',
+        x: 100,
+        y: 120,
+        width: 150,
+        height: 200,
+        confidence: 0.88,
+        className: 'hand_raised',
+        trackId: 1,
+      },
+    ]
   }
 
   async detectFrame(_file: File, _confidenceThreshold?: number, _imgsz?: number, _detectPose?: boolean): Promise<any> {
@@ -919,6 +971,398 @@ export class DemoClassVisionApi implements ClassVisionApi {
   async getLatestLectureJob(): Promise<LectureJobResults> {
     return await this.getLectureJobResults('demo_job_1')
   }
+
+  async updateLectureNotes(jobId: string, _notes: any): Promise<any> {
+    return { message: 'Notes updated', jobId }
+  }
+
+  async regenerateLectureNotes(jobId: string): Promise<any> {
+    return { message: 'Regeneration started', jobId }
+  }
+
+  async regenerateChapter(jobId: string, chapterIdx: number): Promise<any> {
+    return { message: `Chapter ${chapterIdx} regenerated`, jobId }
+  }
+
+  getLectureVideoUrl(jobId: string): string {
+    return `${API_CONFIG.baseUrl}/lecture-notes/job/${encodeURIComponent(jobId)}/video`
+  }
+
+  async getLectureHistory(): Promise<import('../types').LectureHistoryResponse> {
+    return {
+      total: 1,
+      jobs: [
+        {
+          job_id: 'job_ln_demo',
+          session_id: 'sess_demo',
+          filename: 'Sample_Classroom_Lecture.mp4',
+          title: 'Machine Learning Foundations',
+          duration: '45:00',
+          duration_seconds: 2700,
+          status: 'completed',
+          created_at: new Date().toISOString(),
+          has_notes: true,
+          pdf_url: '/Lecture_Notes_Features_in_Machine_Learning.pdf',
+        },
+      ],
+    }
+  }
+
+  async getDatasetSummary(): Promise<{ total_students: number; students: import('../types').StudentDatasetItem[] }> {
+    return {
+      total_students: 49,
+      students: [
+        { student_name: 'Deepak Kumar Yadav', roll_no: '33', folder_name: 'Deepak_033', anonymous_id: 'anon_stu_010', split: 'train', total_images: 3, total_videos: 1, status: 'COMPLETE' },
+        { student_name: 'Aaditya', roll_no: '38', folder_name: 'Aaditya_038', anonymous_id: 'anon_stu_001', split: 'train', total_images: 3, total_videos: 1, status: 'COMPLETE' },
+      ],
+    }
+  }
+
+  async getStudentPhotos(anonymousId: string): Promise<{ anonymous_id: string; photos: import('../types').StudentPhotoAnnotation[] }> {
+    return {
+      anonymous_id: anonymousId,
+      photos: [
+        { anonymous_id: anonymousId, folder_name: 'demo', raw_file_name: 'raw_01.jpg', processed_file_name: `${anonymousId}_raw_01.jpg`, processed_path: '', split: 'train', orientation_label: 'RIGHT' },
+        { anonymous_id: anonymousId, folder_name: 'demo', raw_file_name: 'raw_02.jpg', processed_file_name: `${anonymousId}_raw_02.jpg`, processed_path: '', split: 'train', orientation_label: 'FRONT' },
+        { anonymous_id: anonymousId, folder_name: 'demo', raw_file_name: 'raw_03.jpg', processed_file_name: `${anonymousId}_raw_03.jpg`, processed_path: '', split: 'train', orientation_label: 'LEFT' },
+      ],
+    }
+  }
+
+  async verifyPhotoOrientation(_processedFileName: string, label: string): Promise<any> {
+    return { message: 'Updated', label }
+  }
+
+  async getSessionAttendance(sessionId: string): Promise<import('../types').SessionAttendanceSummary> {
+    return {
+      session_id: sessionId,
+      total_students: 2,
+      present_count: 2,
+      verified_count: 1,
+      roster: [
+        {
+          student_id: 'stu_033',
+          name: 'Deepak Kumar Yadav',
+          roll_no: '33',
+          class_name: 'CSE-A',
+          is_present: true,
+          verification_status: 'VERIFIED',
+          camera_tracking_status: 'TRACKED',
+          anonymous_track_id: 'anon_001',
+          hand_raise_count: 2,
+          hand_raise_duration_sec: 14.5,
+          left_turns_count: 4,
+          right_turns_count: 2,
+          head_down_count: 1,
+          phone_detection_count: 0,
+          tracking_interruption_count: 0,
+        },
+        {
+          student_id: 'stu_038',
+          name: 'Aaditya',
+          roll_no: '38',
+          class_name: 'CSE-A',
+          is_present: true,
+          verification_status: 'NOT_VERIFIED',
+          camera_tracking_status: 'UNCERTAIN',
+          anonymous_track_id: 'anon_002',
+          hand_raise_count: 0,
+          hand_raise_duration_sec: 0.0,
+          left_turns_count: 1,
+          right_turns_count: 0,
+          head_down_count: 0,
+          phone_detection_count: 0,
+          tracking_interruption_count: 0,
+        },
+      ],
+    }
+  }
+
+  async updateAttendance(_sessionId: string, _studentId: string, isPresent: boolean, _notes?: string): Promise<any> {
+    return { message: 'Updated', is_present: isPresent }
+  }
+
+  async checkInStudent(rollNo: string, sessionId: string, _verifiedMethod?: string, anonymousTrackId?: string): Promise<any> {
+    return { message: 'Checked in', roll_no: rollNo, session_id: sessionId, anonymous_track_id: anonymousTrackId }
+  }
+
+  async associateStudentTrack(studentIdOrRoll: string, anonymousTrackId: string, sessionId: string = 'sess_live', _verifiedMethod?: string): Promise<any> {
+    return { message: 'Associated', student_id: studentIdOrRoll, anonymous_track_id: anonymousTrackId, session_id: sessionId }
+  }
+
+  async getDatasetActiveTracks(sessionId: string = 'sess_live'): Promise<import('../types').ActiveTracksResponse> {
+    return {
+      session_id: sessionId,
+      active_tracks_count: 0,
+      active_tracks: [],
+      assigned_tracks: {},
+      unassigned_tracks: [],
+    }
+  }
+
+  async unlinkTrack(studentId: string, sessionId: string = 'sess_live'): Promise<any> {
+    return { message: 'Unlinked', student_id: studentId, session_id: sessionId, anonymous_track_id: null }
+  }
+
+  async resetSessionTracks(sessionId: string = 'sess_live'): Promise<any> {
+    return { message: 'Session reset', session_id: sessionId }
+  }
+
+  async startNewSession(sessionName?: string): Promise<any> {
+    return { message: 'New session started', session_id: sessionName || 'sess_demo_new' }
+  }
+
+  async checkPhotoQuality(_photoBase64: string): Promise<import('../types').PhotoQualityResponse> {
+    return {
+      passed: true,
+      brightness: 120.0,
+      brightness_status: 'OPTIMAL',
+      brightness_message: 'Lighting is balanced.',
+      blur_score: 180.0,
+      blur_status: 'SHARP',
+      blur_message: 'Focus and sharpness are acceptable.',
+      face_detected: true,
+      is_centered: true,
+      face_box: { x: 100, y: 100, w: 200, h: 250, coverage_pct: 25.0 },
+      message: 'Quality checks passed.',
+    }
+  }
+
+  async captureRegisterStudent(data: import('../types').StudentCaptureRegisterData): Promise<any> {
+    return {
+      message: `Student '${data.name}' registered successfully.`,
+      student_id: `stu_${data.roll_no}`,
+      name: data.name,
+      roll_no: data.roll_no,
+      photo_url: '/api/dataset/photos/stu_demo/frontal.jpg',
+      anonymous_track_id: data.link_track_id || null,
+      is_present: data.mark_present ?? true,
+      verification_status: data.mark_present ? 'VERIFIED' : 'NOT_VERIFIED',
+    }
+  }
+
+  async getStudentProfile(studentId: string): Promise<import('../types').StudentProfileData> {
+    return {
+      id: studentId,
+      name: 'Prashant',
+      roll_no: '18',
+      class_name: 'ClassVision-2026',
+      section: 'A',
+      department: 'Computer Science',
+      semester: '6th',
+      is_active: true,
+      photo_url: null,
+      attendance_stats: { total_sessions: 10, attended_sessions: 10, attendance_pct: 100 },
+    }
+  }
+
+  async updateStudentProfile(studentId: string, data: any): Promise<any> {
+    return { message: 'Profile updated', student_id: studentId, ...data }
+  }
+
+  async deleteStudentProfile(studentId: string): Promise<any> {
+    return { message: 'Student deactivated', student_id: studentId }
+  }
+
+  async getStudentByRoll(rollNo: string): Promise<any> {
+    return { id: `stu_${rollNo}`, name: 'Prashant', roll_no: rollNo, class_name: 'ClassVision-2026', is_active: true }
+  }
+
+  async rescanStudentPhotos(payload: any): Promise<any> {
+    return { status: 'SUCCESS', message: 'Photos updated', student_id: payload.student_id }
+  }
+
+  async getStudentQRCredential(studentId: string): Promise<import('../types').QRCredentialResponse> {
+    return {
+      credential_id: `qr_cred_${studentId}`,
+      student_id: studentId,
+      name: 'Prashant',
+      roll_no: '18',
+      token: `CV-QR-DEMO-${studentId}`,
+      status: 'ACTIVE',
+      qr_image_data_url: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+      qr_image_url: `/api/dataset/qr/download/${studentId}`,
+    }
+  }
+
+  async regenerateQRCredential(studentId: string, _operator?: string): Promise<any> {
+    return {
+      message: 'QR credential regenerated',
+      credential: await this.getStudentQRCredential(studentId),
+    }
+  }
+
+  async revokeQRCredential(studentId: string, _operator?: string): Promise<any> {
+    return { message: 'QR credential revoked', student_id: studentId, revoked_count: 1 }
+  }
+
+  async verifyQRToken(_token: string, sessionId: string = 'sess_live', preferredTrackId?: string): Promise<import('../types').QRVerifyResponse> {
+    return {
+      status: 'SUCCESS',
+      student_id: 'stu_18',
+      name: 'Prashant',
+      roll_no: '18',
+      class_name: 'ClassVision-2026',
+      department: 'Computer Science',
+      session_id: sessionId,
+      is_present: true,
+      verification_status: 'VERIFIED',
+      camera_tracking_status: 'TRACKED',
+      anonymous_track_id: preferredTrackId || 'anon_001',
+      display_status: 'PRESENT',
+      timestamp: new Date().toISOString(),
+      message: 'Student Prashant verified successfully.',
+    }
+  }
+
+  async getStudentAuditLogs(studentId: string): Promise<import('../types').StudentAuditLogsResponse> {
+    return {
+      student_id: studentId,
+      total_logs: 1,
+      audit_trail: [{
+        id: 1,
+        action: 'QR_VERIFY_ENTRY',
+        updated_fields: ['is_present'],
+        previous_values: {},
+        new_values: { is_present: true },
+        update_method: 'DEMO',
+        authorized_operator: 'TEACHER',
+        timestamp: new Date().toISOString(),
+      }],
+    }
+  }
+
+  async grantBiometricConsent(studentId: string, authorizedBy?: string, _consentText?: string): Promise<any> {
+    return {
+      message: `Biometric consent granted for ${studentId}`,
+      student_id: studentId,
+      consent_status: 'GRANTED',
+      granted_at: new Date().toISOString(),
+      authorized_by: authorizedBy || 'STUDENT',
+      alternative_method: 'QR_CODE_CREDENTIAL',
+    }
+  }
+
+  async revokeBiometricConsent(studentId: string, _authorizedBy?: string): Promise<any> {
+    return {
+      message: `Biometric consent revoked for ${studentId}`,
+      student_id: studentId,
+      consent_status: 'REVOKED',
+    }
+  }
+
+  async getBiometricConsentStatus(studentId: string): Promise<import('../types').BiometricConsentStatus> {
+    return {
+      student_id: studentId,
+      name: 'Prashant',
+      roll_no: '18',
+      consent_status: 'GRANTED',
+      granted_at: new Date().toISOString(),
+      active_templates_count: 1,
+      active_angles: ['frontal'],
+      alternative_method: 'QR_CODE_CREDENTIAL',
+    }
+  }
+
+  async enrollStudentFace(payload: any): Promise<any> {
+    return {
+      message: 'Face enrolled successfully',
+      data: { student_id: payload.student_id, enrolled_angles: ['frontal'], consent_status: 'GRANTED' },
+    }
+  }
+
+  async rescanStudentFace(payload: any): Promise<any> {
+    return {
+      message: 'Face rescanned successfully',
+      data: { student_id: payload.student_id, updated_angles: [{ angle: 'frontal', version: 2, similarity_with_previous: 0.98 }] },
+    }
+  }
+
+  async getStudentFaceTemplates(studentId: string): Promise<any> {
+    return {
+      student_id: studentId,
+      name: 'Prashant',
+      roll_no: '18',
+      templates: [
+        {
+          id: `ft_${studentId}_frontal_v1`,
+          angle: 'frontal',
+          version: 1,
+          model_name: 'SFace_v1_128d',
+          quality_score: 95.0,
+          is_active: true,
+          embedding_hash: '9a8b7c6d5e...',
+          created_at: new Date().toISOString(),
+        },
+      ],
+    }
+  }
+
+  async getStudentFaceHistory(studentId: string): Promise<any> {
+    return {
+      student_id: studentId,
+      name: 'Prashant',
+      roll_no: '18',
+      history: [
+        {
+          id: `frh_${studentId}_frontal_1`,
+          angle: 'frontal',
+          similarity_with_previous: 0.98,
+          quality_score: 95.0,
+          approved_by: 'ADMINISTRATOR',
+          reason: 'Routine annual reference update',
+          created_at: new Date().toISOString(),
+        },
+      ],
+    }
+  }
+
+  async recognizeFrameFace(payload: any): Promise<any> {
+    return {
+      recognition: {
+        matched: true,
+        student_id: 'stu_18',
+        student_name: 'Prashant',
+        roll_no: '18',
+        similarity: 0.95,
+        second_similarity: 0.12,
+        margin: 0.83,
+        status: 'MATCH_CONFIRMED',
+        consecutive_frames: 3,
+        face_detected: true,
+      },
+      attendance_automatically_marked: true,
+      session_id: payload.session_id || 'sess_live',
+    }
+  }
+
+  async getFaceRecognitionStats(): Promise<import('../types').FaceRecognitionStats> {
+    return {
+      total_enrolled_students: 50,
+      biometric_consent_granted: 50,
+      active_face_templates: 50,
+      face_detector_model: 'YuNet (ONNX, 232KB)',
+      face_recognizer_model: 'SFace (ONNX, 38.6MB, 128-d L2 vector)',
+      hardware_engine: 'OpenCV DNN / CPU & GTX 1650 4GB GPU compatible',
+      default_cosine_threshold: 0.40,
+      default_min_margin: 0.08,
+      min_confirmation_frames: 3,
+    }
+  }
+
+  async getFaceDiagnostics(): Promise<any> {
+    return {
+      frames_received: 120,
+      persons_detected: 120,
+      faces_detected: 118,
+      face_processing_failures: 0,
+      gallery_records_loaded: 50,
+      verification_successes: 115,
+      verification_rejections: 3,
+      database_update_failures: 0,
+      average_latency_ms: 12.4,
+    }
+  }
 }
 
 async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
@@ -1033,7 +1477,19 @@ export class RealClassVisionApi implements ClassVisionApi {
   }
 
   async getRealtimeDetections(_sessionId?: string): Promise<BoundingBox[]> {
-    return DEMO_BOUNDING_BOXES
+    return [
+      {
+        id: 'box_001',
+        personId: 'student_001',
+        x: 100,
+        y: 120,
+        width: 150,
+        height: 200,
+        confidence: 0.88,
+        className: 'hand_raised',
+        trackId: 1,
+      },
+    ]
   }
 
   // Multimodal AI service methods
@@ -1336,6 +1792,9 @@ export class RealClassVisionApi implements ClassVisionApi {
 
   exportLectureNotesUrl(jobId: string, format: string, type: string = 'full'): string {
     if (format.toLowerCase() === 'pdf') {
+      if (jobId && jobId !== 'default') {
+        return `${this.baseUrl}/lecture-notes/job/${encodeURIComponent(jobId)}/pdf`
+      }
       return `${this.baseUrl}/lecture-notes/default/download`
     }
     return `${this.baseUrl}/lecture-notes/job/${encodeURIComponent(jobId)}/export/${encodeURIComponent(format)}?type=${encodeURIComponent(type)}`
@@ -1352,9 +1811,280 @@ export class RealClassVisionApi implements ClassVisionApi {
   async getLatestLectureJob(): Promise<LectureJobResults> {
     return await fetchJson<LectureJobResults>(`${this.baseUrl}/lecture-notes/latest`)
   }
+
+  async getLectureHistory(): Promise<import('../types').LectureHistoryResponse> {
+    return await fetchJson<import('../types').LectureHistoryResponse>(`${this.baseUrl}/lecture-notes/history`)
+  }
+
+  async updateLectureNotes(jobId: string, notes: any): Promise<any> {
+    const res = await fetch(`${this.baseUrl}/lecture-notes/job/${encodeURIComponent(jobId)}/notes`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ notes }),
+    })
+    if (!res.ok) {
+      const err = await res.text()
+      throw new Error(`Failed to update lecture notes: ${err}`)
+    }
+    return await res.json()
+  }
+
+  async regenerateLectureNotes(jobId: string): Promise<any> {
+    const res = await fetch(`${this.baseUrl}/lecture-notes/job/${encodeURIComponent(jobId)}/regenerate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+    })
+    if (!res.ok) {
+      const err = await res.text()
+      throw new Error(`Failed to regenerate notes: ${err}`)
+    }
+    return await res.json()
+  }
+
+  async regenerateChapter(jobId: string, chapterIdx: number): Promise<any> {
+    const res = await fetch(`${this.baseUrl}/lecture-notes/job/${encodeURIComponent(jobId)}/chapter/${chapterIdx}/regenerate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+    })
+    if (!res.ok) {
+      const err = await res.text()
+      throw new Error(`Failed to regenerate chapter: ${err}`)
+    }
+    return await res.json()
+  }
+
+  getLectureVideoUrl(jobId: string): string {
+    return `${this.baseUrl}/lecture-notes/job/${encodeURIComponent(jobId)}/video`
+  }
+
+  async getDatasetSummary(): Promise<{ total_students: number; students: import('../types').StudentDatasetItem[] }> {
+    return await fetchJson(`${this.baseUrl}/dataset/summary`)
+  }
+
+  async getStudentPhotos(anonymousId: string): Promise<{ anonymous_id: string; photos: import('../types').StudentPhotoAnnotation[] }> {
+    return await fetchJson(`${this.baseUrl}/dataset/student/${encodeURIComponent(anonymousId)}/photos`)
+  }
+
+  async verifyPhotoOrientation(processedFileName: string, label: string): Promise<any> {
+    return await fetchJson(`${this.baseUrl}/dataset/photo/verify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ processed_file_name: processedFileName, orientation_label: label }),
+    })
+  }
+
+  async getSessionAttendance(sessionId: string): Promise<import('../types').SessionAttendanceSummary> {
+    return await fetchJson(`${this.baseUrl}/dataset/attendance/${encodeURIComponent(sessionId)}`)
+  }
+
+  async updateAttendance(sessionId: string, studentId: string, isPresent: boolean, verificationStatus?: string, notes?: string): Promise<any> {
+    return await fetchJson(`${this.baseUrl}/dataset/attendance/update`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        session_id: sessionId,
+        student_id: studentId,
+        is_present: isPresent,
+        verification_status: verificationStatus,
+        teacher_notes: notes,
+      }),
+    })
+  }
+
+  async checkInStudent(rollNo: string, sessionId: string, verifiedMethod: string = 'QR_CODE', anonymousTrackId?: string): Promise<any> {
+    return await fetchJson(`${this.baseUrl}/dataset/check-in`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        roll_no: rollNo,
+        session_id: sessionId,
+        verified_method: verifiedMethod,
+        anonymous_track_id: anonymousTrackId,
+      }),
+    })
+  }
+
+  async associateStudentTrack(studentIdOrRoll: string, anonymousTrackId: string, sessionId: string = 'sess_live', verifiedMethod: string = 'TEACHER_CONFIRMATION'): Promise<any> {
+    return await fetchJson(`${this.baseUrl}/dataset/track/associate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        student_id_or_roll: studentIdOrRoll,
+        anonymous_track_id: anonymousTrackId,
+        session_id: sessionId,
+        verified_method: verifiedMethod,
+      }),
+    })
+  }
+
+  async getDatasetActiveTracks(sessionId: string = 'sess_live'): Promise<import('../types').ActiveTracksResponse> {
+    return await fetchJson(`${this.baseUrl}/dataset/tracks/active?session_id=${encodeURIComponent(sessionId)}`)
+  }
+
+  async unlinkTrack(studentId: string, sessionId: string = 'sess_live'): Promise<any> {
+    return await fetchJson(`${this.baseUrl}/dataset/track/unlink`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ student_id: studentId, session_id: sessionId }),
+    })
+  }
+
+  async resetSessionTracks(sessionId: string = 'sess_live'): Promise<any> {
+    return await fetchJson(`${this.baseUrl}/dataset/session/reset`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ session_id: sessionId }),
+    })
+  }
+
+  async startNewSession(sessionName?: string): Promise<any> {
+    return await fetchJson(`${this.baseUrl}/dataset/session/start`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ session_name: sessionName }),
+    })
+  }
+
+  async checkPhotoQuality(photoBase64: string): Promise<import('../types').PhotoQualityResponse> {
+    return await fetchJson(`${this.baseUrl}/dataset/photo/check-quality`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ photo_base64: photoBase64 }),
+    })
+  }
+
+  async captureRegisterStudent(data: import('../types').StudentCaptureRegisterData): Promise<any> {
+    return await fetchJson(`${this.baseUrl}/dataset/student/capture-register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    })
+  }
+
+  async getStudentProfile(studentId: string): Promise<import('../types').StudentProfileData> {
+    return await fetchJson(`${this.baseUrl}/dataset/student/${encodeURIComponent(studentId)}`)
+  }
+
+  async updateStudentProfile(studentId: string, data: any): Promise<any> {
+    return await fetchJson(`${this.baseUrl}/dataset/student/${encodeURIComponent(studentId)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    })
+  }
+
+  async deleteStudentProfile(studentId: string): Promise<any> {
+    return await fetchJson(`${this.baseUrl}/dataset/student/${encodeURIComponent(studentId)}`, {
+      method: 'DELETE',
+    })
+  }
+
+  async getStudentByRoll(rollNo: string): Promise<any> {
+    return await fetchJson(`${this.baseUrl}/dataset/student/by-roll/${encodeURIComponent(rollNo)}`)
+  }
+
+  async rescanStudentPhotos(payload: any): Promise<any> {
+    return await fetchJson(`${this.baseUrl}/dataset/student/rescan-photos`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+  }
+
+  async getStudentQRCredential(studentId: string): Promise<import('../types').QRCredentialResponse> {
+    return await fetchJson(`${this.baseUrl}/dataset/qr/credential/${encodeURIComponent(studentId)}`)
+  }
+
+  async regenerateQRCredential(studentId: string, operator: string = 'TEACHER'): Promise<any> {
+    return await fetchJson(`${this.baseUrl}/dataset/qr/regenerate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ student_id: studentId, operator }),
+    })
+  }
+
+  async revokeQRCredential(studentId: string, operator: string = 'TEACHER'): Promise<any> {
+    return await fetchJson(`${this.baseUrl}/dataset/qr/revoke`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ student_id: studentId, operator }),
+    })
+  }
+
+  async verifyQRToken(token: string, sessionId: string = 'sess_live', preferredTrackId?: string): Promise<import('../types').QRVerifyResponse> {
+    return await fetchJson(`${this.baseUrl}/dataset/qr/verify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, session_id: sessionId, preferred_track_id: preferredTrackId }),
+    })
+  }
+
+  async getStudentAuditLogs(studentId: string): Promise<import('../types').StudentAuditLogsResponse> {
+    return await fetchJson(`${this.baseUrl}/dataset/audit-logs/${encodeURIComponent(studentId)}`)
+  }
+
+  async grantBiometricConsent(studentId: string, authorizedBy: string = 'STUDENT', consentText?: string): Promise<any> {
+    return await fetchJson(`${this.baseUrl}/face/consent/grant`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ student_id: studentId, authorized_by: authorizedBy, consent_text: consentText }),
+    })
+  }
+
+  async revokeBiometricConsent(studentId: string, authorizedBy: string = 'STUDENT'): Promise<any> {
+    return await fetchJson(`${this.baseUrl}/face/consent/revoke`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ student_id: studentId, authorized_by: authorizedBy }),
+    })
+  }
+
+  async getBiometricConsentStatus(studentId: string): Promise<import('../types').BiometricConsentStatus> {
+    return await fetchJson(`${this.baseUrl}/face/consent/${encodeURIComponent(studentId)}`)
+  }
+
+  async enrollStudentFace(payload: any): Promise<any> {
+    return await fetchJson(`${this.baseUrl}/face/enroll`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+  }
+
+  async rescanStudentFace(payload: any): Promise<any> {
+    return await fetchJson(`${this.baseUrl}/face/rescan`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+  }
+
+  async getStudentFaceTemplates(studentId: string): Promise<any> {
+    return await fetchJson(`${this.baseUrl}/face/templates/${encodeURIComponent(studentId)}`)
+  }
+
+  async getStudentFaceHistory(studentId: string): Promise<any> {
+    return await fetchJson(`${this.baseUrl}/face/history/${encodeURIComponent(studentId)}`)
+  }
+
+  async recognizeFrameFace(payload: any): Promise<any> {
+    return await fetchJson(`${this.baseUrl}/face/recognize-frame`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+  }
+
+  async getFaceRecognitionStats(): Promise<import('../types').FaceRecognitionStats> {
+    return await fetchJson(`${this.baseUrl}/face/stats`)
+  }
+
+  async getFaceDiagnostics(): Promise<any> {
+    return await fetchJson(`${this.baseUrl}/face/diagnostics`)
+  }
 }
 export function createClassVisionApi(): ClassVisionApi {
-  const useDemo = import.meta.env.VITE_USE_DEMO_DATA !== 'false'
+  const useDemo = import.meta.env.VITE_USE_DEMO_DATA === 'true'
   if (useDemo) {
     return new DemoClassVisionApi()
   }

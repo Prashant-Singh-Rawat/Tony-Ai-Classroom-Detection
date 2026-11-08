@@ -1,0 +1,26 @@
+{
+  "yolov8n.pt": {
+    "device": "cpu",
+    "latency_ms": 95.93,
+    "fps": 10.4,
+    "sample_detections": 0,
+    "classes_detected": [],
+    "classes_targeted": [
+      "cell phone (67)",
+      "laptop (63)",
+      "book (73)"
+    ]
+  },
+  "yolo11n.pt": {
+    "device": "cpu",
+    "latency_ms": 91.97,
+    "fps": 10.9,
+    "sample_detections": 0,
+    "classes_detected": [],
+    "classes_targeted": [
+      "cell phone (67)",
+      "laptop (63)",
+      "book (73)"
+    ]
+  }
+}

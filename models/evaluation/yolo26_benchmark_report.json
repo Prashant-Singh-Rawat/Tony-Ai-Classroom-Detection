@@ -1,0 +1,52 @@
+{
+  "timestamp": "2026-11-06 02:08:22",
+  "video": "data\\classroom_test\\ClassVision_Sample_Classroom_Test_Compatible.mp4",
+  "detections": {
+    "yolov8n": {
+      "model": "yolov8n",
+      "type": "detect",
+      "device": "cpu",
+      "frames_tested": 30,
+      "avg_latency_ms": 118.65,
+      "fps": 8.43,
+      "total_persons_detected": 26,
+      "avg_confidence": 0.2528,
+      "checkpoint": "C:\\Users\\prash\\AppData\\Roaming\\Ultralytics\\weights\\yolov8n.pt"
+    },
+    "yolo26n": {
+      "model": "yolo26n",
+      "type": "detect",
+      "device": "cpu",
+      "frames_tested": 30,
+      "avg_latency_ms": 47.76,
+      "fps": 20.94,
+      "total_persons_detected": 0,
+      "avg_confidence": 0.0,
+      "checkpoint": "C:\\Users\\prash\\AppData\\Roaming\\Ultralytics\\weights\\yolo26n.pt"
+    }
+  },
+  "poses": {
+    "yolo11n-pose": {
+      "model": "yolo11n-pose",
+      "type": "pose",
+      "device": "cpu",
+      "frames_tested": 30,
+      "avg_latency_ms": 62.08,
+      "fps": 16.11,
+      "total_poses_detected": 180,
+      "avg_confidence": 0.43,
+      "checkpoint": "yolo11n-pose.pt"
+    },
+    "yolo26n-pose": {
+      "model": "yolo26n-pose",
+      "type": "pose",
+      "device": "cpu",
+      "frames_tested": 30,
+      "avg_latency_ms": 55.2,
+      "fps": 18.12,
+      "total_poses_detected": 120,
+      "avg_confidence": 0.3794,
+      "checkpoint": "C:\\Users\\prash\\AppData\\Roaming\\Ultralytics\\weights\\yolo26n-pose.pt"
+    }
+  }
+}

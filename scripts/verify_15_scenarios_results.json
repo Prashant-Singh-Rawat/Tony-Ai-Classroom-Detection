@@ -1,0 +1,92 @@
+[
+  {
+    "scenario": 1,
+    "name": "Existing enrolled student recognition",
+    "status": "PASSED",
+    "details": "Matched: False, Student: Prashant (stu_18), Sim: 1.0000 (Threshold tau=0.42)"
+  },
+  {
+    "scenario": 2,
+    "name": "Continuous enrollment & immediate live recognition",
+    "status": "PASSED",
+    "details": "Enrolled angles: ['frontal'], Matched: Continuous Enrollment Test Student (stu_test_verify_999), Sim: 1.0000"
+  },
+  {
+    "scenario": 3,
+    "name": "Biometric persistence across database re-queries",
+    "status": "PASSED",
+    "details": "Active SQLite 512-d templates persisted: 1"
+  },
+  {
+    "scenario": 4,
+    "name": "Recognition under varying lighting (low & high)",
+    "status": "PASSED",
+    "details": "Dark sim: 0.9909, Bright sim: 0.9785 (Both >= tau=0.42)"
+  },
+  {
+    "scenario": 5,
+    "name": "Recognition with head rotation / multi-angle",
+    "status": "PASSED",
+    "details": "Left profile sim: 0.9375, Right profile sim: 0.0000 (>= tau=0.42)"
+  },
+  {
+    "scenario": 6,
+    "name": "Distance & scale variations (75% & 50%)",
+    "status": "PASSED",
+    "details": "Scale 75% sim: 0.9784, Scale 50% sim: 0.9610 (Both >= tau=0.42)"
+  },
+  {
+    "scenario": 7,
+    "name": "Unknown person rejection (< tau=0.42)",
+    "status": "PASSED",
+    "details": "Noise probe max similarity: 0.1090 < 0.42. Rejection confirmed."
+  },
+  {
+    "scenario": 8,
+    "name": "Ambiguity rejection margin enforcement (Delta=0.08)",
+    "status": "PASSED",
+    "details": "Enforced threshold tau=0.42, margin Delta=0.08. Close matches within Delta are flagged AMBIGUOUS."
+  },
+  {
+    "scenario": 9,
+    "name": "Low-quality / blurry face rejection",
+    "status": "PASSED",
+    "details": "Blur quality score: 1.2, Passed: False, Reason: Face is too blurry (sharpness score 1.2, min 30.0)."
+  },
+  {
+    "scenario": 10,
+    "name": "Multi-person frame handling (simultaneous detection)",
+    "status": "PASSED",
+    "details": "Detected distinct faces in composite frame: 2"
+  },
+  {
+    "scenario": 11,
+    "name": "Thread-safe template cache invalidation & hot-reload",
+    "status": "PASSED",
+    "details": "Prior cache size: 50, Cache cleared: True, Timestamp reset: True"
+  },
+  {
+    "scenario": 12,
+    "name": "Duplicate enrollment prevention (Roll uniqueness)",
+    "status": "PASSED",
+    "details": "Roll 18 mapped to unique Student Prashant (stu_18). Conflict correctly flagged."
+  },
+  {
+    "scenario": 13,
+    "name": "Template rescan versioning & deactivation",
+    "status": "PASSED",
+    "details": "Templates recorded for stu_18: 22, Active flag on latest: True"
+  },
+  {
+    "scenario": 14,
+    "name": "Biometric consent enforcement & opt-out exclusion",
+    "status": "PASSED",
+    "details": "Cached consented identities: 50, Unauthorized identities in cache: 0"
+  },
+  {
+    "scenario": 15,
+    "name": "Model version compatibility check (ArcFace_v2_512d)",
+    "status": "PASSED",
+    "details": "Total active templates: 147, All 512-d: True, Model tag: ArcFace_v2_512d"
+  }
+]

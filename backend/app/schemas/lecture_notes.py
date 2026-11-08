@@ -1,13 +1,14 @@
 """
-backend/app/schemas/lecture_notes.py — Schemas for AI Lecture Notes & Video Processing
-======================================================================================
-Defines typed models for:
-- Video metadata & upload
-- 9-stage processing progress
-- Spoken transcripts & OCR frames
-- Topic hierarchy
-- 14-section comprehensive study notes
-- Summary & revision options
+backend/app/schemas/lecture_notes.py — Schemas for Real AI Lecture Notes Pipeline
+===================================================================================
+Updated for the real multimodal pipeline:
+ - Faster-Whisper transcript segments
+ - Qwen-VL frame analyses
+ - SentenceTransformer topic segments
+ - AI-generated study notes (14 sections)
+ - Summaries (complete / short / topic-wise / revision)
+ - Practice questions (short / descriptive / MCQ)
+ - ReportLab PDF output
 """
 
 from __future__ import annotations
@@ -16,111 +17,161 @@ from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field
 
 
+# ── Transcript ──────────────────────────────────────────────────────────────────
 class TranscriptSegment(BaseModel):
     start: float = Field(..., description="Start timestamp in seconds")
     end: float = Field(..., description="End timestamp in seconds")
     text: str = Field(..., description="Spoken transcript text")
-    confidence: Optional[float] = Field(default=None, description="Confidence if available")
+    confidence: Optional[float] = Field(default=None)
 
 
-class OcrBlock(BaseModel):
-    text: str = Field(..., description="Recognized line of text")
-    confidence: float = Field(default=0.0, description="OCR confidence score")
-    bbox: Optional[List[List[int]]] = Field(default=None, description="Bounding coordinates")
+# ── Visual frame analysis ───────────────────────────────────────────────────────
+class FrameAnalysis(BaseModel):
+    frame_index: int
+    timestamp_s: float
+    timestamp_formatted: str
+    text_content: str
+    topic: str
+    concepts: List[str] = Field(default_factory=list)
+    frame_description: str = ""
 
 
-class OcrFrameResult(BaseModel):
-    frame_index: int = Field(..., description="Index of extracted frame")
-    timestamp_seconds: float = Field(..., description="Timestamp in seconds")
-    timestamp_formatted: str = Field(default="00:00:00", description="Formatted HH:MM:SS")
-    text_content: str = Field(..., description="Full text extracted from frame")
-    text_blocks: List[OcrBlock] = Field(default_factory=list, description="Extracted text blocks")
-    confidence: float = Field(default=0.0, description="Mean confidence score")
-    has_math: bool = Field(default=False, description="Whether mathematical notation was detected")
-    associated_topic: Optional[str] = Field(default=None, description="Topic associated with this frame")
-
-
+# ── Topic segments ──────────────────────────────────────────────────────────────
 class TopicItem(BaseModel):
-    id: str = Field(..., description="Unique topic identifier")
-    title: str = Field(..., description="Main topic title")
-    description: str = Field(..., description="Educational description of the topic")
-    start_time: float = Field(..., description="Earliest appearance in seconds")
-    end_time: float = Field(..., description="Latest appearance in seconds")
-    start_formatted: str = Field(default="00:00", description="Formatted start time MM:SS or HH:MM:SS")
-    end_formatted: str = Field(default="00:00", description="Formatted end time MM:SS or HH:MM:SS")
-    subtopics: List[str] = Field(default_factory=list, description="Subtopic names")
-    related_transcript_segments: List[int] = Field(default_factory=list, description="Indices of related transcripts")
-    related_ocr_frames: List[int] = Field(default_factory=list, description="Indices of related OCR frames")
+    id: str
+    title: str
+    description: str
+    start_time: float
+    end_time: float
+    start_formatted: str
+    end_formatted: str
+    subtopics: List[str] = Field(default_factory=list)
+    window_indices: List[int] = Field(default_factory=list)
 
 
+# ── Study notes ─────────────────────────────────────────────────────────────────
 class StudyNotesSections(BaseModel):
-    """The 14 mandatory study notes sections specified in prompt."""
-    lecture_title: str = Field(..., description="1. Lecture Title")
-    subject_and_overview: str = Field(..., description="2. Subject and Overview")
-    introduction: str = Field(..., description="3. Introduction")
-    main_topics: List[str] = Field(default_factory=list, description="4. Main Topics list")
-    detailed_topic_explanations: List[Dict[str, Any]] = Field(default_factory=list, description="5. Detailed Topic Explanations")
-    subtopics: List[Dict[str, Any]] = Field(default_factory=list, description="6. Subtopics breakdown")
-    important_definitions: List[Dict[str, str]] = Field(default_factory=list, description="7. Important Definitions with terms")
-    important_concepts: List[Dict[str, str]] = Field(default_factory=list, description="8. Important Concepts")
-    examples: List[Dict[str, str]] = Field(default_factory=list, description="9. Educational examples")
-    formulas_and_equations: List[Dict[str, str]] = Field(default_factory=list, description="10. Formulas and Equations")
-    important_points: List[str] = Field(default_factory=list, description="11. Important Points bullet list")
-    key_takeaways: List[str] = Field(default_factory=list, description="12. Key Takeaways")
-    quick_revision_notes: List[str] = Field(default_factory=list, description="13. Quick Revision Notes")
-    important_qa: List[Dict[str, str]] = Field(default_factory=list, description="14. Important Questions and Answers")
+    lecture_title: str
+    subject: str = ""
+    topic: str = ""
+    video_filename: str = ""
+    processing_date: str = ""
+    source_info: Dict[str, Any] = Field(default_factory=dict)
+    subject_classification: str = ""
+    introduction: str = ""
+    learning_objectives: List[str] = Field(default_factory=list)
+    chapters: List[Dict[str, Any]] = Field(default_factory=list)
+    main_topics: List[str] = Field(default_factory=list)
+    detailed_topic_explanations: List[Dict[str, Any]] = Field(default_factory=list)
+    subtopics: List[Dict[str, Any]] = Field(default_factory=list)
+    important_definitions: List[Dict[str, Any]] = Field(default_factory=list)
+    important_concepts: List[Dict[str, Any]] = Field(default_factory=list)
+    mathematical_formulas: List[Dict[str, Any]] = Field(default_factory=list)
+    algorithms_and_procedures: List[Dict[str, Any]] = Field(default_factory=list)
+    comparison_tables: List[Dict[str, Any]] = Field(default_factory=list)
+    examples: List[Dict[str, Any]] = Field(default_factory=list)
+    examples_and_case_studies: List[Dict[str, Any]] = Field(default_factory=list)
+    diagrams_and_visual_explanations: List[Dict[str, Any]] = Field(default_factory=list)
+    formulas_and_equations: List[Dict[str, Any]] = Field(default_factory=list)
+    important_points: List[str] = Field(default_factory=list)
+    key_takeaways: List[str] = Field(default_factory=list)
+    examination_preparation: Dict[str, Any] = Field(default_factory=dict)
+    quick_revision: Dict[str, Any] = Field(default_factory=dict)
+    quick_revision_notes: List[str] = Field(default_factory=list)
+    important_qa: List[Dict[str, Any]] = Field(default_factory=list)
+    notes_markdown: str = ""
 
 
+# ── Summaries ──────────────────────────────────────────────────────────────────
 class SummaryOptions(BaseModel):
-    complete_summary: str = Field(..., description="Comprehensive lecture summary")
-    short_summary: str = Field(..., description="Concise executive summary")
-    topic_wise_summary: List[Dict[str, str]] = Field(default_factory=list, description="Summary per topic")
-    quick_revision_sheet: List[str] = Field(default_factory=list, description="Rapid revision bullets")
+    complete_summary: str = ""
+    short_summary: str = ""
+    topic_wise_summary: List[Dict[str, str]] = Field(default_factory=list)
+    quick_revision_sheet: List[str] = Field(default_factory=list)
 
 
+# ── Questions ──────────────────────────────────────────────────────────────────
+class MCQItem(BaseModel):
+    question: str
+    options: List[str] = Field(default_factory=list)
+    correct_index: int = 0
+    explanation: str = ""
+
+
+class QuestionsOutput(BaseModel):
+    short_answer: List[Dict[str, str]] = Field(default_factory=list)
+    descriptive: List[Dict[str, str]] = Field(default_factory=list)
+    mcq: List[MCQItem] = Field(default_factory=list)
+
+
+# ── Video metadata ─────────────────────────────────────────────────────────────
 class VideoMetadata(BaseModel):
     filename: str
-    file_size_bytes: int
-    file_size_formatted: str
-    duration_seconds: float
-    duration_formatted: str
-    width: int
-    height: int
-    fps: float
-    total_frames: int
-    has_audio: bool
+    file_size_bytes: int = 0
+    file_size_formatted: str = ""
+    duration_seconds: float = 0.0
+    duration_formatted: str = "00:00"
+    width: int = 0
+    height: int = 0
+    resolution: str = "unknown"
+    fps: float = 0.0
+    total_frames: int = 0
+    has_audio: bool = False
     audio_sample_rate: Optional[int] = None
     audio_channels: Optional[int] = None
 
 
+# ── Job status ─────────────────────────────────────────────────────────────────
 class LectureJobStatus(BaseModel):
     job_id: str
     session_id: str
     status: str = Field(..., description="pending | processing | completed | failed")
-    stage_index: int = Field(..., description="Stage 1 to 9")
-    stage_name: str = Field(..., description="Current pipeline stage name")
-    progress_pct: int = Field(..., description="Progress percentage 0-100")
-    stage_message: str = Field(..., description="Detailed status message")
+    stage_index: int = Field(..., description="Stage 1 to 11")
+    stage_name: str
+    progress_pct: int = Field(..., description="Progress 0-100")
+    stage_message: str
     error_message: Optional[str] = None
     created_at: str
     updated_at: str
 
 
+# ── Full job results ───────────────────────────────────────────────────────────
 class LectureJobResults(BaseModel):
     job_id: str
     session_id: str
     status: str
+    filename: Optional[str] = None
     metadata: VideoMetadata
-    has_speech: bool
-    has_ocr_text: bool
-    content_sufficiency: str = Field(..., description="SUFFICIENT | PARTIAL | INSUFFICIENT")
-    content_sufficiency_note: str
-    transcript_full_text: str
-    transcript_language: str
-    transcript_segments: List[TranscriptSegment]
-    ocr_frames: List[OcrFrameResult]
-    topics: List[TopicItem]
-    notes: StudyNotesSections
-    summaries: SummaryOptions
-    processing_time_seconds: float
+    has_speech: bool = False
+    has_visual_content: bool = False
+    content_sufficiency: str = "PARTIAL"
+    transcript_language: str = "en"
+    transcript_full_text: str = ""
+    transcript_segments: List[TranscriptSegment] = Field(default_factory=list)
+    frame_analyses: List[FrameAnalysis] = Field(default_factory=list)
+    topics: List[TopicItem] = Field(default_factory=list)
+    notes: Optional[StudyNotesSections] = None
+    summaries: Optional[SummaryOptions] = None
+    questions: Optional[QuestionsOutput] = None
+    pdf_available: bool = False
+    pdf_filename: Optional[str] = None
+    pdf_download_url: Optional[str] = None
+    pdf_preview_url: Optional[str] = None
+    docx_available: bool = False
+    docx_filename: Optional[str] = None
+    docx_download_url: Optional[str] = None
+    notes_markdown: Optional[str] = None
+    processing_time_seconds: float = 0.0
 
+
+# ── Legacy compatibility aliases ───────────────────────────────────────────────
+# These preserve imports from old code that referenced these names
+OcrBlock = FrameAnalysis  # rough alias for old references
+OcrFrameResult = FrameAnalysis
+SummaryOptions = SummaryOptions
+TopicItem = TopicItem
+TranscriptSegment = TranscriptSegment
+VideoMetadata = VideoMetadata
+LectureJobStatus = LectureJobStatus
+LectureJobResults = LectureJobResults
+StudyNotesSections = StudyNotesSections

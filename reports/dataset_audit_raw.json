@@ -1,0 +1,2321 @@
+{
+  "dataset_root": "C:\\Users\\prash\\OneDrive\\Documents\\Desktop\\ClassVision_Dataset\\raw_data",
+  "total_folders": 49,
+  "students": [
+    {
+      "folder_name": "Aaditya_038",
+      "parsed_name": "Aaditya",
+      "parsed_roll": "038",
+      "images": [
+        {
+          "filename": "2891f4b9-6f1c-4793-a690-b6aed11fe0a5.jpg",
+          "size_bytes": 119271,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "fecb0b658d017b18b5946b3b95760f3f060b3704580b02dcd7bbd788969c6144"
+        },
+        {
+          "filename": "2c1d7e99-c1cf-4b75-82e0-b199d37182e2.jpg",
+          "size_bytes": 135086,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "dd7f1b39093733aa832f185bb2c40bb8175d52b27c82d2774187edebd154095d"
+        },
+        {
+          "filename": "773e2073-ee48-4d5f-b89f-40f76aa85d7e.jpg",
+          "size_bytes": 146175,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "1519b10b23d4ebcad599ccf4be77fd014b3ea945eae5e47e05bbfac571723ead"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-04 at 10.21.22 PM.mp4",
+          "size_bytes": 228858,
+          "is_valid": true,
+          "frame_count": 53,
+          "fps": 30.01,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 1.77
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Abhishek_004",
+      "parsed_name": "Abhishek",
+      "parsed_roll": "004",
+      "images": [
+        {
+          "filename": "41598071-b739-42a7-a54d-175e632f09f0.jpg",
+          "size_bytes": 110530,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "03fb18c2fc8afbfa411f13b4b631ec721c55c5eed85da0e35ec53d75bddf77ad"
+        },
+        {
+          "filename": "78a44a18-b73e-4638-a79f-c46b416cae2e.jpg",
+          "size_bytes": 134857,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "747d088dd56cabe06bd1a3dc58c4999eb38e695f32857ce1d64bec46648165e6"
+        },
+        {
+          "filename": "79ba788c-04d5-4427-b829-dedb733034f1.jpg",
+          "size_bytes": 143924,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "f36660621dce9f6467332adfe7cdafe40aa2be48d7f14d3b755ecfe58635339e"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-05 at 12.36.18 AM.mp4",
+          "size_bytes": 293007,
+          "is_valid": true,
+          "frame_count": 72,
+          "fps": 30.01,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 2.4
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Aditya_061",
+      "parsed_name": "Aditya",
+      "parsed_roll": "061",
+      "images": [
+        {
+          "filename": "4396b85e-ec0c-4472-8982-2f0aeca38590.jpg",
+          "size_bytes": 172373,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "1e589be43f25f818e25be2651f1a9a3464fbaa33d292ed324934997b05b37c6c"
+        },
+        {
+          "filename": "d66f72a2-8aff-4404-9a5d-23cfb93a4506.jpg",
+          "size_bytes": 165443,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "526b98c3346c789d99cc51e109135e002f93d78848305da7263ae5d1e3e7f049"
+        },
+        {
+          "filename": "e29c0a20-28a8-4f60-9134-c5e7b1197e64.jpg",
+          "size_bytes": 191313,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "6396886e39bd24e519acafcdd34b93d51fd692002a8716d7a076bdbe84ee2d41"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-04 at 10.16.33 PM.mp4",
+          "size_bytes": 230971,
+          "is_valid": true,
+          "frame_count": 58,
+          "fps": 29.99,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 1.93
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Akash_029",
+      "parsed_name": "Akash",
+      "parsed_roll": "029",
+      "images": [
+        {
+          "filename": "6dc307ef-1286-496a-9653-51abb49b03f5.jpg",
+          "size_bytes": 165461,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "cb80b945111ae53191216746c9ca6488748ba83305f3b3d8c9841c692f050025"
+        },
+        {
+          "filename": "9b2744b9-c46b-4836-ada0-46563e480ffa.jpg",
+          "size_bytes": 177955,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "e021c9082ff8b45f2e01af10fe5ef0a2b48648b41e53b984543c93df2434ba76"
+        },
+        {
+          "filename": "ea092e2b-0e50-46fc-bdbe-4af0e578874e.jpg",
+          "size_bytes": 155223,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "4a3152d52291c00c0eb637ad6ffaca1a0800aec8af5812248c25368cc3311c5c"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-05 at 3.02.50 PM.mp4",
+          "size_bytes": 283934,
+          "is_valid": true,
+          "frame_count": 72,
+          "fps": 30.01,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 2.4
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Amara_020",
+      "parsed_name": "Amara",
+      "parsed_roll": "020",
+      "images": [
+        {
+          "filename": "06dc6b78-edfe-48e1-8a40-01e6092020e6.jpg",
+          "size_bytes": 245357,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "a79d33f3036efca76242165ca320ffa7c0daa6d0c906467ea952e80a1f31e393"
+        },
+        {
+          "filename": "5f6a0161-d382-4d6d-8f07-b77d5317b9a4.jpg",
+          "size_bytes": 240916,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "3ed87bc60a66868ff6abd0a2799ad04a5ef59441905320a78f64742578c11da8"
+        },
+        {
+          "filename": "b7b8f1e4-9604-4e6f-acaa-dafd91b90ca8.jpg",
+          "size_bytes": 191957,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "0285b9d167cda3d04b3d56079116905afe1c5437b06abff5d9db883629f14aa2"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-04 at 9.59.17 PM.mp4",
+          "size_bytes": 283825,
+          "is_valid": true,
+          "frame_count": 71,
+          "fps": 30.01,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 2.37
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Anjana_060",
+      "parsed_name": "Anjana",
+      "parsed_roll": "060",
+      "images": [
+        {
+          "filename": "96fd18dc-a023-45c7-a67d-cd11a946b015.jpg",
+          "size_bytes": 168940,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "e16e4a822b16af1997d0c8beecf61357cb107383e492d3e657253d0e02892dff"
+        },
+        {
+          "filename": "c5ff1483-d185-4dfc-af52-fad5d5dfeb15.jpg",
+          "size_bytes": 185110,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "a604dfbd28ed0e2f1529112c0e74a62a0eb75a88c63450f1ac567b9d16981e02"
+        },
+        {
+          "filename": "ca7d83ff-7864-457e-95ea-0b98f2d68810.jpg",
+          "size_bytes": 144960,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "4bc8c37768a3d086bb27472bff1dfa8e4660ea793e66234c2c7700fd03f67e46"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-04 at 10.45.20 PM.mp4",
+          "size_bytes": 235114,
+          "is_valid": true,
+          "frame_count": 55,
+          "fps": 29.99,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 1.83
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Avani_056",
+      "parsed_name": "Avani",
+      "parsed_roll": "056",
+      "images": [
+        {
+          "filename": "357dac4e-74b7-4000-af3f-21db95584471.jpg",
+          "size_bytes": 132793,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "c22aaaac3a21534347ad7b5a2c78b8202ab959ad100cce3e35304ce0eace7a2c"
+        },
+        {
+          "filename": "611327b8-3fcf-4898-97b8-9fe598d90357.jpg",
+          "size_bytes": 137181,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "a42f6bff7390c21eae06612f871d0aaf5a6c9c25e8e8d0a0c96708f446692181"
+        },
+        {
+          "filename": "e6150dc3-abf6-43df-8450-6636ca8a2854.jpg",
+          "size_bytes": 111983,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "f2ecef8f1b550d690a993d5cc3bd943f38c1ec7dbd573c40274021070997db2a"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-05 at 12.18.30 AM.mp4",
+          "size_bytes": 326322,
+          "is_valid": true,
+          "frame_count": 83,
+          "fps": 30.01,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 2.77
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Avinash_022",
+      "parsed_name": "Avinash",
+      "parsed_roll": "022",
+      "images": [
+        {
+          "filename": "5f5a6c52-c8af-4698-812a-9e594dc5ac08.jpg",
+          "size_bytes": 192865,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "bf1cd88ed5e34cae78f81eb0cefd93269d793c591ee2024ae53986633c773a00"
+        },
+        {
+          "filename": "9b8f2f80-6058-40ed-a435-c945c7bddd78.jpg",
+          "size_bytes": 254672,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "d34c427eecca2079191526354b1a876d44053e2ef07a711f4d297287fc31ef04"
+        },
+        {
+          "filename": "e5b5bab3-e206-48f3-8d6a-34f859b1aca4.jpg",
+          "size_bytes": 262471,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "b6f3eac509c624af32dbf79978fcae968f232d940a9e51b9c4e8ba010387b72f"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-05 at 2.44.29 PM.mp4",
+          "size_bytes": 226212,
+          "is_valid": true,
+          "frame_count": 58,
+          "fps": 29.99,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 1.93
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "B.Vijay_063",
+      "parsed_name": "B.Vijay",
+      "parsed_roll": "063",
+      "images": [
+        {
+          "filename": "3b647ac2-f39a-4961-85e9-242bee16b17a.jpg",
+          "size_bytes": 130831,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "9c478c477fd76916d62ce5fde3558e484b56436338236e760dcfae5f5504c9be"
+        },
+        {
+          "filename": "3f4dfca6-1e24-44af-8eb4-e860351d0eb3.jpg",
+          "size_bytes": 130005,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "528e9b83e7bf673ab2b72314585b7e4868642b7408a07badef93ac1def757266"
+        },
+        {
+          "filename": "8c3b41a9-369a-488c-b11e-bd0a1ff2e11d.jpg",
+          "size_bytes": 139817,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "84479f1f482bd22d02f64c4f20a35d47236c2ccde0160a363fdae51825c01ff4"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-05 at 3.02.54 PM.mp4",
+          "size_bytes": 294752,
+          "is_valid": true,
+          "frame_count": 73,
+          "fps": 29.99,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 2.43
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Bhawesh_015",
+      "parsed_name": "Bhawesh",
+      "parsed_roll": "015",
+      "images": [
+        {
+          "filename": "6c215223-00d3-4ca1-89af-b66577f17ef7.jpg",
+          "size_bytes": 223758,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "53fbe981097a30ce78cf17d31d0426a6201ee0ab180b4b4674e4c304abf0b29d"
+        },
+        {
+          "filename": "8cde3c3a-75a1-4818-8177-67d04f4d5fc3.jpg",
+          "size_bytes": 216812,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "9244788505caac6c36cc5f85c24e52fac5e554df7d3244f14215088f881badec"
+        },
+        {
+          "filename": "9faa9701-1c69-4ceb-a250-503099f57d30.jpg",
+          "size_bytes": 246680,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "aaaebca8f50f19cf576f6a7944f93d6b053690971e46ee8c3ce65ca899678ebb"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-04 at 11.29.19 PM.mp4",
+          "size_bytes": 244917,
+          "is_valid": true,
+          "frame_count": 71,
+          "fps": 36.0,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 1.97
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Bhuwanesh_055",
+      "parsed_name": "Bhuwanesh",
+      "parsed_roll": "055",
+      "images": [
+        {
+          "filename": "10a9a09c-1168-42b5-bacb-292d5b06b7ac.jpg",
+          "size_bytes": 148091,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "69be4d2f810e99901e734c6e0cd0b576b36c4b558203df35819484f9e874ffd7"
+        },
+        {
+          "filename": "891902c3-b118-463f-9a67-d8e665d13f14.jpg",
+          "size_bytes": 145318,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "993d7c76b33254542a9414749ff6ffde6540996a5afcdefb5f6157658713330b"
+        },
+        {
+          "filename": "bce18ca1-b7a5-458d-addf-c1cebe59c929.jpg",
+          "size_bytes": 148102,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "f16d20e66b93a2a987f8394e34bc1b3f74d2a485999466c52ce0600ba4baff45"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-05 at 12.14.45 AM.mp4",
+          "size_bytes": 284998,
+          "is_valid": true,
+          "frame_count": 68,
+          "fps": 30.01,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 2.27
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Deepak_Agarwal_034",
+      "parsed_name": "Deepak_Agarwal",
+      "parsed_roll": "034",
+      "images": [
+        {
+          "filename": "31a928f0-0f06-4b3b-9ad6-e0f2fc472820.jpg",
+          "size_bytes": 85509,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "ef90ac15966034ae504d734e750f289a7ff48224de7a2b766022c8ff39bc2a23"
+        },
+        {
+          "filename": "46b7d526-05d8-4438-9c43-8b3f8fa5ea65.jpg",
+          "size_bytes": 79547,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "e2419b317002f7af767fdecda8b9b44a4fe8e871d5642050ecf7d0af88d9eece"
+        },
+        {
+          "filename": "baa395d4-18cb-4f39-bc31-ca7743b90b1d.jpg",
+          "size_bytes": 87044,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "eff1c2a89e0b82ec026d3e602f948659263a58186a5e5ca30cfcba291fa46a50"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-04 at 11.36.55 PM.mp4",
+          "size_bytes": 206457,
+          "is_valid": true,
+          "frame_count": 48,
+          "fps": 30.02,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 1.6
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Deepak_Kumar_Yadav_033",
+      "parsed_name": "Deepak_Kumar_Yadav",
+      "parsed_roll": "033",
+      "images": [
+        {
+          "filename": "5c5e14b3-a76b-4e47-9153-80e936489a82.jpg",
+          "size_bytes": 238848,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "fc2f990d768862b8466511a29647dbf01079800fddb4e9db035e82e2ac8c7361"
+        },
+        {
+          "filename": "95b2401d-38d4-4f4a-9346-a755a0f03a1b.jpg",
+          "size_bytes": 277541,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "7c6b4ef41f6a65a1c573af8c013c2a77a198ae8dba1e7674f448fdce3061133f"
+        },
+        {
+          "filename": "c6ec2dcc-8bbc-4599-b409-fc0af61c0d72.jpg",
+          "size_bytes": 280226,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "19b091829a0f03116a57fd367a3387a4676c07769311bd0744136355ac4ca635"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-04 at 9.33.47 PM (1).mp4",
+          "size_bytes": 402477,
+          "is_valid": true,
+          "frame_count": 96,
+          "fps": 30.01,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 3.2
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Devbrat_030",
+      "parsed_name": "Devbrat",
+      "parsed_roll": "030",
+      "images": [
+        {
+          "filename": "01676b1d-2a45-4026-80dc-5db14b07a97e.jpg",
+          "size_bytes": 115106,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "d1cb4e7da75f5b6122a9d918692495e32c928a574e4536f78d6fd31d8b11d73b"
+        },
+        {
+          "filename": "c0cd4818-202a-4168-b263-f3f97573fef3.jpg",
+          "size_bytes": 124680,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "2b042a5ab487597ccade1b549f296e8474f5300ab82ccf4ae200982b00358764"
+        },
+        {
+          "filename": "ff4770c0-6f5f-4d66-ae99-957cad34be17.jpg",
+          "size_bytes": 102541,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "db8565fcdd936ca114cf2bcf8e98cc2ff75627e385157a391cf90d69e26bce4c"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-04 at 11.55.46 PM.mp4",
+          "size_bytes": 253078,
+          "is_valid": true,
+          "frame_count": 60,
+          "fps": 30.02,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 2.0
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Dheer_040",
+      "parsed_name": "Dheer",
+      "parsed_roll": "040",
+      "images": [
+        {
+          "filename": "2df87672-6cd0-4908-bd34-b1b45d7d8869.jpg",
+          "size_bytes": 90242,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "94b3c4e34db2b2a9787e4daeb634cdc52e0128ec554189133500f6e2465eb15a"
+        },
+        {
+          "filename": "68acf687-1869-45a4-91aa-f5c1d4955e75.jpg",
+          "size_bytes": 101707,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "a5e8a862fd2b772bc3ac4916da34a589e3191e0b635191617afe17f259e5d542"
+        },
+        {
+          "filename": "c4de2ccc-2630-41ca-90e0-236edc208491.jpg",
+          "size_bytes": 105046,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "4a619757a302324bb031d3f7e5d222157613c1977f57241ae4b696bf081e1bc0"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-04 at 10.38.26 PM.mp4",
+          "size_bytes": 232319,
+          "is_valid": true,
+          "frame_count": 55,
+          "fps": 29.99,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 1.83
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Divyansh_041",
+      "parsed_name": "Divyansh",
+      "parsed_roll": "041",
+      "images": [
+        {
+          "filename": "412dc780-e323-4228-bf6e-b4706f3e7608.jpg",
+          "size_bytes": 137951,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "720afeb30904cff078dd9907b3f869ac99a40e1fe16ad4c9025dc36eef412d56"
+        },
+        {
+          "filename": "708441e9-d420-44c5-a3f3-12fd5fde3d1c.jpg",
+          "size_bytes": 146667,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "5d60044c3182fd6ef77bbf102fdf776aa89c228cd588f734003c87e474f9f102"
+        },
+        {
+          "filename": "bf912924-75d8-4860-90b6-9b49e86240a3.jpg",
+          "size_bytes": 121033,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "f58048d0c77ee665ff98ad305debcd016eacb4cf4db98160209fc821c32a077a"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-05 at 12.01.05 AM.mp4",
+          "size_bytes": 269259,
+          "is_valid": true,
+          "frame_count": 66,
+          "fps": 30.01,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 2.2
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Fazal_011",
+      "parsed_name": "Fazal",
+      "parsed_roll": "011",
+      "images": [
+        {
+          "filename": "3d0cbd58-cb2d-4ace-a6b9-2c51f2ad7919.jpg",
+          "size_bytes": 248864,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "515e0d46d222af18bdb7b3c7fb862972239919606a3f71ddd519436327e3805b"
+        },
+        {
+          "filename": "aaa33fe0-fa1a-42e5-9065-0803436a704f.jpg",
+          "size_bytes": 262762,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "c4b1040135c23bab9bd787d1ea05ca7d51bfb3825bc4fd9c232e6e03b9a7c6a9"
+        },
+        {
+          "filename": "fdbaa5ca-91ca-4f8c-a3f1-a353307c0a81.jpg",
+          "size_bytes": 191521,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "1416a2ca4bf3dd52555170aaa3799012fa3209e309064dd20a9a6e15799c47c1"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-04 at 10.24.58 PM.mp4",
+          "size_bytes": 238984,
+          "is_valid": true,
+          "frame_count": 57,
+          "fps": 30.02,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 1.9
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Gauraw_058",
+      "parsed_name": "Gauraw",
+      "parsed_roll": "058",
+      "images": [
+        {
+          "filename": "2ea090f5-5c53-476f-b892-fea3e8b6ba92.jpg",
+          "size_bytes": 269918,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "d7562d1175b97de3c1fcb2852715afa77bf2309d31b962df38882c97f1d2e72e"
+        },
+        {
+          "filename": "41b56d24-ed08-4d72-88da-7ee50cce2401.jpg",
+          "size_bytes": 226955,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "34cda51df0a8cad0244df5accd62181e4e45178ef2c328eab93f6c55026662e9"
+        },
+        {
+          "filename": "f610de4b-eca7-41ef-a1ac-001f36de50d3.jpg",
+          "size_bytes": 265721,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "ac2f65a7eee5e903057d4886d50807e270d7f171807e799f0db19c7ad4a081b6"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-04 at 11.52.35 PM.mp4",
+          "size_bytes": 254399,
+          "is_valid": true,
+          "frame_count": 65,
+          "fps": 30.01,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 2.17
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Hardin_010",
+      "parsed_name": "Hardin",
+      "parsed_roll": "010",
+      "images": [
+        {
+          "filename": "4d6ef7ed-b346-40ee-b341-2f25c256255f.jpg",
+          "size_bytes": 99820,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "cd4b6ffe82bdc1920095a4eac11ecc748f491d551e41da016ab6bd04ba8cb678"
+        },
+        {
+          "filename": "e3833fe7-a185-4aab-9ae5-3c43123af421.jpg",
+          "size_bytes": 99808,
+          "width": 1190,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "b3d481a29732e173f7dff38b275eed6cdcc889abeee1989ab12e1d03182fe211"
+        },
+        {
+          "filename": "ff15153c-6f1a-4710-b098-c88a4c6e64e2.jpg",
+          "size_bytes": 94554,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "8ce4d71b6e6452e864f27710af41fd545b045b787b1681ffbbb46f3dee69865c"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-05 at 12.51.10 AM.mp4",
+          "size_bytes": 365173,
+          "is_valid": true,
+          "frame_count": 93,
+          "fps": 30.01,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 3.1
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Hari_Om_002",
+      "parsed_name": "Hari_Om",
+      "parsed_roll": "002",
+      "images": [
+        {
+          "filename": "11b648be-3cdb-4747-a2b4-e847539873c3.jpg",
+          "size_bytes": 165731,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "a65f54d3954047318cc3aa08d8833ee245c22852590a981c191f65dddd4366c4"
+        },
+        {
+          "filename": "986df9a5-ae57-4190-ad71-da005b44406e.jpg",
+          "size_bytes": 161506,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "03c800e9783a64aa35df3290c80a7339981457c7a26cdbb60cd32369c3f2d3f8"
+        },
+        {
+          "filename": "fb7d3113-a94d-4972-945e-e590ebf9c399.jpg",
+          "size_bytes": 140917,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "e1d5db4d8f794804bb398fff01f89f2be3b89026769db275cad43529fe2963d6"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-04 at 11.47.11 PM.mp4",
+          "size_bytes": 228471,
+          "is_valid": true,
+          "frame_count": 55,
+          "fps": 29.99,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 1.83
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Joan_031",
+      "parsed_name": "Joan",
+      "parsed_roll": "031",
+      "images": [
+        {
+          "filename": "1f54de2c-6078-4360-9858-7b8a12b82d25.jpg",
+          "size_bytes": 145510,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "e470c4b6c5bc42bdf740516081d5081aaa42c57ebfc5657b9b2633064ecb10ca"
+        },
+        {
+          "filename": "4ae22686-7359-4fa1-bc15-998ed3ca551d.jpg",
+          "size_bytes": 129672,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "b3255f7de66caf4e757063e4a0ed17f48afa4dfb2a4357873bbeb96792a5146e"
+        },
+        {
+          "filename": "8731c983-3304-488a-b7a1-4ce9b3202fde.jpg",
+          "size_bytes": 138051,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "7fc5a8c795effe16712b00aef384fd477462b3d94b7cae54ed89701177cb9abf"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-04 at 10.29.52 PM.mp4",
+          "size_bytes": 283341,
+          "is_valid": true,
+          "frame_count": 77,
+          "fps": 34.0,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 2.27
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Jyothi_067",
+      "parsed_name": "Jyothi",
+      "parsed_roll": "067",
+      "images": [
+        {
+          "filename": "68e05dad-23c3-4b3f-ba8a-fc325d3c815c.jpg",
+          "size_bytes": 169089,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "cebe3c80b7537945c59c158b57198e3014333f7edda2ed5ea5fb8da0ddec7530"
+        },
+        {
+          "filename": "915b0dac-88bb-4db7-a06f-5334dd8dddf6.jpg",
+          "size_bytes": 183425,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "685403234ce12fe790e85715d9d4e4ec372ba8b8394ee22fe0541bbd2cbdb5f6"
+        },
+        {
+          "filename": "e8ec4f31-2501-427b-8ee3-18250b1256cc.jpg",
+          "size_bytes": 174705,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "f7c13a203f80884ba7f835bf66d87d1037cae424e98e467589aa88178eddfcbd"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-04 at 11.43.48 PM.mp4",
+          "size_bytes": 262704,
+          "is_valid": true,
+          "frame_count": 66,
+          "fps": 30.01,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 2.2
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "K.Tharun_068",
+      "parsed_name": "K.Tharun",
+      "parsed_roll": "068",
+      "images": [
+        {
+          "filename": "13cd8322-0374-4297-8f5e-32a1bcdd9b1d.jpg",
+          "size_bytes": 166331,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "7e684e582d1e87f53685120b49492142b5e5d555593708b980b9ae244a0574dc"
+        },
+        {
+          "filename": "2f178431-a5ee-4c95-adc5-2115f2013bf2.jpg",
+          "size_bytes": 178714,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "cb0b66c3733b423063cf697447f085ad85d35f7d41029ac20e90da2159803407"
+        },
+        {
+          "filename": "3ffc370a-cc70-4812-97ed-5ff5e184176e.jpg",
+          "size_bytes": 220794,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "129648d5e72d87883296137e0555faa97a1b58ec7b52c89ce2440cd1939c2152"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-05 at 2.44.18 PM.mp4",
+          "size_bytes": 318331,
+          "is_valid": true,
+          "frame_count": 72,
+          "fps": 30.01,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 2.4
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Krish_047",
+      "parsed_name": "Krish",
+      "parsed_roll": "047",
+      "images": [
+        {
+          "filename": "32e64822-22d8-4f13-946e-ad44e5d2fdac.jpg",
+          "size_bytes": 117821,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "74163ed4d9305027bc9972883d53b65f8b6b80bb2a4c5405f440a5a9587095b2"
+        },
+        {
+          "filename": "933ca0ee-8e0a-4998-964e-500991f96170.jpg",
+          "size_bytes": 114322,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "022b83c7fb42bea34c6a2fceb21064ef7f59d4e49a5d05b9bd39c57e64a3a499"
+        },
+        {
+          "filename": "c022b8d6-ad7b-4899-8a9a-26dde36b2d49.jpg",
+          "size_bytes": 120048,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "9f92d6f4da2e116c9f2365bea001f41a5354fff0a09b4f02bbab156fc3008ec6"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-05 at 12.11.57 AM.mp4",
+          "size_bytes": 281822,
+          "is_valid": true,
+          "frame_count": 69,
+          "fps": 30.01,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 2.3
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Kriti_064",
+      "parsed_name": "Kriti",
+      "parsed_roll": "064",
+      "images": [
+        {
+          "filename": "09d23b05-ab5d-445e-8ace-75c4264db78a.jpg",
+          "size_bytes": 153073,
+          "width": 1204,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "217ef77c75ee50f697cc9a0e5d24cdc70b81f5350f02cf90ffd19b893e79fdb0"
+        },
+        {
+          "filename": "0b1c2f6b-f689-47c0-a845-1b275c6cc5ac.jpg",
+          "size_bytes": 147839,
+          "width": 1204,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "12055e03ebd8a72aa8c1749d28140ae71bc84cc9c263f951a500fed14b8865a7"
+        },
+        {
+          "filename": "134a8f1a-814e-45a5-a6cd-30c1590612fb.jpg",
+          "size_bytes": 148850,
+          "width": 1204,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "5a2daff2011d97cfebdc51cf83c0365d31aaf219234cffc631abd9d4bac47a8a"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-04 at 10.33.03 PM.mp4",
+          "size_bytes": 230834,
+          "is_valid": true,
+          "frame_count": 56,
+          "fps": 30.01,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 1.87
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Laggoni_Sairamgoud_019",
+      "parsed_name": "Laggoni_Sairamgoud",
+      "parsed_roll": "019",
+      "images": [
+        {
+          "filename": "678d6681-4709-4e84-b2ad-096b4b508dcd.jpg",
+          "size_bytes": 198857,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "de3282757edcbba2e2fe37e161c33625e74ca4207490ad7e4ce948b749a14d5d"
+        },
+        {
+          "filename": "6ab70877-c18d-46c4-aa01-691e5e0b9176.jpg",
+          "size_bytes": 208221,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "292d0163789a3be81824019dc3b11659bf6098ecfd210a95b2de0d3d850bb63f"
+        },
+        {
+          "filename": "9c79241d-1ab4-4a9c-a76a-090e1abc629e.jpg",
+          "size_bytes": 193004,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "8f1031d5d4a60aae1b5a1a208770d2e5ed7167de941a4b03c5be969d65f92853"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-05 at 12.04.20 AM.mp4",
+          "size_bytes": 287198,
+          "is_valid": true,
+          "frame_count": 73,
+          "fps": 29.99,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 2.43
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Madhusudan_059",
+      "parsed_name": "Madhusudan",
+      "parsed_roll": "059",
+      "images": [
+        {
+          "filename": "12fc8d9b-07f0-42bb-993f-6b05ed98a445.jpg",
+          "size_bytes": 240246,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "689e599f0f3eb4cee3b6cac192e8b9e6fafddc33848049d4bafe0a3e5eda30ee"
+        },
+        {
+          "filename": "ca8d9e29-d883-4c7c-9fe1-e3f9e71d58d5.jpg",
+          "size_bytes": 202147,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "0ca7b25629c874d90757638e083d252c485fb209b934007be36f6e9198362241"
+        },
+        {
+          "filename": "f52fa918-3029-46d5-a5fb-b49e9fcfd3e6.jpg",
+          "size_bytes": 239015,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "e63cb9baab10acc2b210283d647a40e94ae789eec2c82f6eb8c11e2176490159"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-05 at 10.51.03 PM (1).mp4",
+          "size_bytes": 218929,
+          "is_valid": true,
+          "frame_count": 54,
+          "fps": 30.02,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 1.8
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Mahakdeep_036",
+      "parsed_name": "Mahakdeep",
+      "parsed_roll": "036",
+      "images": [
+        {
+          "filename": "8a5aae5a-1467-4934-9f80-4daf4eb21ee2.jpg",
+          "size_bytes": 134905,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "45941d17455f175f175e80f59287350f4a23587ec601a08f60b8bff710651d97"
+        },
+        {
+          "filename": "a3800783-5de7-450a-9637-670d10a4360c.jpg",
+          "size_bytes": 118308,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "be6a065bcaf5af948e057130ac7c8c57ca02106e1f504e3f60379bb7ee4ed541"
+        },
+        {
+          "filename": "a4463cc9-45e4-4372-8885-7e90cf23f4ea.jpg",
+          "size_bytes": 109591,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "0ce636bc90d382ad79f482edc72a1e156645eb8819306b5d84649f05caf1a34f"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-05 at 12.26.15 AM.mp4",
+          "size_bytes": 289597,
+          "is_valid": true,
+          "frame_count": 64,
+          "fps": 29.99,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 2.13
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Marsooq_052",
+      "parsed_name": "Marsooq",
+      "parsed_roll": "052",
+      "images": [
+        {
+          "filename": "1c34ead2-89a5-4e3a-91cd-d1aa8e2e75d9.jpg",
+          "size_bytes": 125808,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "3df62b12e311205931e4a5d171f3262030a254f134bf544c8af52a1c6628f6fc"
+        },
+        {
+          "filename": "ae334f21-4e2c-4887-bda8-00bc3dc890ea.jpg",
+          "size_bytes": 121884,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "6c38ac4c11926f91f4b7c10614892b1b380fd680e82e40578145026d7a8e8a74"
+        },
+        {
+          "filename": "ec438e4e-8b7d-4e37-b5d4-54184e4ef5a4.jpg",
+          "size_bytes": 113106,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "8e40130336aea22117f86c81d5486c412f0e7210c8c15abf2fdcdd7631c055d2"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-05 at 12.51.02 AM.mp4",
+          "size_bytes": 348293,
+          "is_valid": true,
+          "frame_count": 90,
+          "fps": 30.01,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 3.0
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Nirupam_037",
+      "parsed_name": "Nirupam",
+      "parsed_roll": "037",
+      "images": [
+        {
+          "filename": "8d3ba68e-ac0c-4d3e-949e-0d805e2c4630.jpg",
+          "size_bytes": 136200,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "1c57277fbf0ec15555586351711222ba059ef9ce5f540c3387ec94e7226d2b21"
+        },
+        {
+          "filename": "c05275fd-16d8-4829-b397-3256718e006a.jpg",
+          "size_bytes": 135426,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "16f289498830a06a1ae635effc86dbd502d7cdf4bc031fe50f8b82fe359d7fe1"
+        },
+        {
+          "filename": "f1804900-f9e5-4a3c-bc45-85ef817d946b.jpg",
+          "size_bytes": 134802,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "6d3d5b879ba6beafaa886c55e52bd7c15e48434f25a7df33737afa4f431057cc"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-05 at 2.44.46 PM.mp4",
+          "size_bytes": 255115,
+          "is_valid": true,
+          "frame_count": 65,
+          "fps": 30.01,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 2.17
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Parth_046",
+      "parsed_name": "Parth",
+      "parsed_roll": "046",
+      "images": [
+        {
+          "filename": "060f3bf4-7baf-4812-ad5f-e2c885e1619d.jpg",
+          "size_bytes": 84094,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "5f4bd88c17e2aa5815fb43d39680bf3c628bd3c1f89dc3453cfe8802ea5d6b19"
+        },
+        {
+          "filename": "7e280cfc-3624-4634-b376-6af5feb61a29.jpg",
+          "size_bytes": 75846,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "886cfd4fa2f6172e9a5892e39eb3763374cae6b1b345003d7d9daa238d442d24"
+        },
+        {
+          "filename": "8bb71201-15f1-4180-a701-e1411add2bd6.jpg",
+          "size_bytes": 75038,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "486d9e2520ed032c132782b6000c278f1f8e911de74c2e3cadb67ae64e1b8a3b"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-05 at 12.08.36 AM.mp4",
+          "size_bytes": 292952,
+          "is_valid": true,
+          "frame_count": 71,
+          "fps": 30.01,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 2.37
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Pradeep_008",
+      "parsed_name": "Pradeep",
+      "parsed_roll": "008",
+      "images": [
+        {
+          "filename": "731628ba-0e20-45e2-96ea-cf4d106d6df2.jpg",
+          "size_bytes": 209957,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "89f6ab67cf69ce0fe415adb29938965e5cbd008148c43a64b292355893fc3d80"
+        },
+        {
+          "filename": "7b768aec-31af-43f7-8570-081c00dfa21a.jpg",
+          "size_bytes": 189158,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "46d7f5ddb68954767a3ff925926bad1fbffe4b3af3e430beebbde6ced510fd60"
+        },
+        {
+          "filename": "c6fe95ab-ec9c-4041-8fd9-4fabdd087653.jpg",
+          "size_bytes": 203499,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "90710f14f57ff90fdd3cb554d0169278fde22c30e2a53976bfe8f2266cf1e282"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-05 at 2.44.37 PM.mp4",
+          "size_bytes": 287074,
+          "is_valid": true,
+          "frame_count": 72,
+          "fps": 30.01,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 2.4
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Prashant_018",
+      "parsed_name": "Prashant",
+      "parsed_roll": "018",
+      "images": [
+        {
+          "filename": "8b1f5186-e32a-4de3-9192-fd0309bbfb93.jpg",
+          "size_bytes": 152801,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "68d3a6c58e7ac0084d7c7d06a74791041ee63553f86123df35b4c4c446886523"
+        },
+        {
+          "filename": "a515775e-531e-4525-92e4-7a21a097959a.jpg",
+          "size_bytes": 160288,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "002c99af05a021b5a43f735ca7e8e09db9932f6c5ab011e50f1fcdc76fbc81b8"
+        },
+        {
+          "filename": "e8479cb1-b66f-4713-b264-23f13bdc1132.jpg",
+          "size_bytes": 143622,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "01c690da0adb0eb6bf78a6959bbe1d0013e082d4d8d94d3613a996b5b9c8c3cb"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-05 at 10.51.03 PM.mp4",
+          "size_bytes": 372158,
+          "is_valid": true,
+          "frame_count": 87,
+          "fps": 30.01,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 2.9
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Prateek_007",
+      "parsed_name": "Prateek",
+      "parsed_roll": "007",
+      "images": [
+        {
+          "filename": "08316112-b331-4750-b216-b1e5519dd4d5.jpg",
+          "size_bytes": 119559,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "109897a6d72ff9d0ddb4c5ac0b1c097ba5f2f2830ebc6efde39d3455bc520e82"
+        },
+        {
+          "filename": "1a042025-d21b-41d4-a8d9-67c8b671084e.jpg",
+          "size_bytes": 111159,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "56eec8821982cca8cb6f61186496fc331163c989b05ca9898da3619d633b904b"
+        },
+        {
+          "filename": "d625af02-7635-4db9-8dcf-2f71c1f381c1.jpg",
+          "size_bytes": 100996,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "d91d3d7a89d35c6f6b2fa003b2311664629458192faa933cffbb9ad783114973"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-04 at 9.51.42 PM.mp4",
+          "size_bytes": 470329,
+          "is_valid": true,
+          "frame_count": 133,
+          "fps": 37.01,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 3.59
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Queennettee_005",
+      "parsed_name": "Queennettee",
+      "parsed_roll": "005",
+      "images": [
+        {
+          "filename": "4dc47b7f-24a4-49c9-91dc-9737cf8f76f4.jpg",
+          "size_bytes": 131858,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "cb4ee284d41812c2e6b74cf58204a5a0ff9b5d5e316cf196876f3c2be02f3bbb"
+        },
+        {
+          "filename": "5dd5ca42-c8d4-4984-a207-64f7f06fbc5c.jpg",
+          "size_bytes": 114718,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "7517cd2b018049e2c77f38a1250a7bb1a702dc11cd8eb0fc4fd771fe9a3779c2"
+        },
+        {
+          "filename": "8f0623e9-e1f5-42e6-a5c7-e0812aaa639b.jpg",
+          "size_bytes": 125694,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "3e2fcde55da6f0be436de02f9d75307784072764396fe245d461ed6dc5c14513"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-04 at 11.33.31 PM.mp4",
+          "size_bytes": 220829,
+          "is_valid": true,
+          "frame_count": 54,
+          "fps": 30.02,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 1.8
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Rooban_k_045",
+      "parsed_name": "Rooban_k",
+      "parsed_roll": "045",
+      "images": [
+        {
+          "filename": "047b4faf-e365-45d0-9c11-08f0ec0c50cb.jpg",
+          "size_bytes": 141868,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "477ddff729ef3cb22409871921ec4b1f57f86374d1f23cbea6f1a4ea95d5f90b"
+        },
+        {
+          "filename": "86a4987b-a8e5-4573-a367-c2a859cd6078.jpg",
+          "size_bytes": 183318,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "58d3b33280d1716c52d90ae8a93e9ece638fa466a7da30accd4225b32389563d"
+        },
+        {
+          "filename": "d5052d49-7fad-4267-bc94-5b0f48816248.jpg",
+          "size_bytes": 157725,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "31c3ce575a693a170781df7d13256311703b3d0fa795e4d3e50e7b1a12e2e8e7"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-05 at 12.54.58 AM.mp4",
+          "size_bytes": 374684,
+          "is_valid": true,
+          "frame_count": 95,
+          "fps": 30.01,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 3.17
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "S.Rohit_066",
+      "parsed_name": "S.Rohit",
+      "parsed_roll": "066",
+      "images": [
+        {
+          "filename": "021f0e23-9be7-4c33-949b-7eb757ca1caa.jpg",
+          "size_bytes": 129408,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "90bd906ca8b0b84af45254d4fdd441510bab79a9f2a9ee979404097fda13aae1"
+        },
+        {
+          "filename": "10fdcac3-957d-4486-82d5-e2d99cbb121f.jpg",
+          "size_bytes": 145778,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "fddfbb921a25f2e556d534bef96328c5ed5e38824c90fce9b444a9ac7db0bb59"
+        },
+        {
+          "filename": "120b05d8-1dfd-41c8-ac24-6b99c0a6ff17.jpg",
+          "size_bytes": 143048,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "d45d3b2929658c4bcd860cdb4d2c0aef8470201514286baac4474459366e9a19"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-05 at 2.44.22 PM.mp4",
+          "size_bytes": 231598,
+          "is_valid": true,
+          "frame_count": 56,
+          "fps": 30.01,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 1.87
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Saksham_049",
+      "parsed_name": "Saksham",
+      "parsed_roll": "049",
+      "images": [
+        {
+          "filename": "190370b8-e4c4-478b-aff7-90a13369cc7f.jpg",
+          "size_bytes": 161278,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "e078e85d8905d8532547706f812855f33b216f3bc1af08b485a6fb26798436f5"
+        },
+        {
+          "filename": "376cecc2-9f1c-49d6-aa9f-bfccab3f75f4.jpg",
+          "size_bytes": 170334,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "bdca0c93abcaf677f84150e7f0d55949535192f8014db724a8c57ce1f2b5012b"
+        },
+        {
+          "filename": "91dd7e19-ae82-446e-896a-bc97fd170218.jpg",
+          "size_bytes": 164656,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "3521ceb5b20836839c3ca7024d2e8a43735a2ebc7434173c5aadad84025cc0a9"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-05 at 2.45.02 PM.mp4",
+          "size_bytes": 255143,
+          "is_valid": true,
+          "frame_count": 62,
+          "fps": 30.01,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 2.07
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Sanskar_043",
+      "parsed_name": "Sanskar",
+      "parsed_roll": "043",
+      "images": [
+        {
+          "filename": "abd9f9a9-0853-4cae-8b1d-04756428d3bf.jpg",
+          "size_bytes": 79639,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "e3bbe8488d9cd09df391dbf9e25316f9c0be59386236e29856a81e7c1cb0149e"
+        },
+        {
+          "filename": "b1fb676b-dd39-46a9-a96a-0c0fc60e3482.jpg",
+          "size_bytes": 80110,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "87479385c7701f334d242c7cd06ddefdf49183d6171b902f93eafc9148c9661e"
+        },
+        {
+          "filename": "c99d4f69-b5a5-458f-af6d-56388e3b85f4.jpg",
+          "size_bytes": 80168,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "bc43596a24aba3904ff0688cdb41c8291e4eb688adf23a78e87efa3d193277af"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-05 at 12.32.31 AM.mp4",
+          "size_bytes": 290033,
+          "is_valid": true,
+          "frame_count": 69,
+          "fps": 30.01,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 2.3
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Shanif_027",
+      "parsed_name": "Shanif",
+      "parsed_roll": "027",
+      "images": [
+        {
+          "filename": "0bc5932c-c28a-47ae-b03f-0ee1335a6522.jpg",
+          "size_bytes": 129956,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "5aa68884f3d105bd5e1a4b22da3f7af9f9f73ecc06854debc4c463a464f67957"
+        },
+        {
+          "filename": "5b403749-bc1d-49b8-b236-a0d33df31817.jpg",
+          "size_bytes": 139559,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "9f9f546134671a13d04c9893c333faef616e89360ba22f2fd73d9ff13f90b8f6"
+        },
+        {
+          "filename": "fb4662cf-7785-4d40-b84c-da84ac296d0d.jpg",
+          "size_bytes": 126185,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "c9cc2cc932bf69d230db941856dee99f2ec72e622b5863e0171856bc6468b4b8"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-05 at 12.54.51 AM.mp4",
+          "size_bytes": 346020,
+          "is_valid": true,
+          "frame_count": 92,
+          "fps": 30.01,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 3.07
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Sharvan_009",
+      "parsed_name": "Sharvan",
+      "parsed_roll": "009",
+      "images": [
+        {
+          "filename": "68c021a1-3e3e-41e8-a8af-ac2e34f0d4b2.jpg",
+          "size_bytes": 138166,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "af9760b55f1cfebf86a2c0752148577f5610db97a93cadef3569a0053647b27f"
+        },
+        {
+          "filename": "75ff2cbe-b1c3-43a8-8656-8aa3c4e3850d.jpg",
+          "size_bytes": 159070,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "356701f1b8c99cabf13e007bf8bd724ad1aace9d25fdffe8c571923c66f078d9"
+        },
+        {
+          "filename": "d943ea8d-095a-43cd-942a-eef3d7576968.jpg",
+          "size_bytes": 160517,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "7546d2ac18e4a9ad41f99331ef5f07661cfe7af4d06e7e71e2cbc864e6c1fad5"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-05 at 2.44.53 PM.mp4",
+          "size_bytes": 231599,
+          "is_valid": true,
+          "frame_count": 57,
+          "fps": 30.02,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 1.9
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Shruti_013",
+      "parsed_name": "Shruti",
+      "parsed_roll": "013",
+      "images": [
+        {
+          "filename": "08f92165-733f-45ce-bcf2-5f750eeff106.jpg",
+          "size_bytes": 168906,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "44c3aa18fbfb1d4c2ddc5382e5ab2d2e8486b27519a656e3be49d6b4fb15cf9c"
+        },
+        {
+          "filename": "669e1f60-3952-458e-a5cd-22a7a0fd9236.jpg",
+          "size_bytes": 186712,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "6c15d1a1ef03da25096d375311b87ed02e75ab344bb58770914f16b522500a12"
+        },
+        {
+          "filename": "e3bbd21d-a72c-455a-b4a4-cd96827df74c.jpg",
+          "size_bytes": 205249,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "d1fa244c119b9727a41975b2e7b843117a58d65053fb6ecfba2e129b08996e9a"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-05 at 12.39.43 AM.mp4",
+          "size_bytes": 328789,
+          "is_valid": true,
+          "frame_count": 73,
+          "fps": 29.99,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 2.43
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Simratpreet_039",
+      "parsed_name": "Simratpreet",
+      "parsed_roll": "039",
+      "images": [
+        {
+          "filename": "09160574-1ace-4f29-b467-395b386205b6.jpg",
+          "size_bytes": 73870,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "d45b1230e712fd496ccba1f31c44fb6e47eb4498006c387e690d1a17a6042648"
+        },
+        {
+          "filename": "aa216225-98c6-4220-84c3-519c8423c86b.jpg",
+          "size_bytes": 74044,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "f7fc67b8d3f57d7c1f56ad8df5697f0c8192f358027cf9735ae0742d2c10aa80"
+        },
+        {
+          "filename": "e9f477e8-aece-498b-8077-3da037c0e35e.jpg",
+          "size_bytes": 70329,
+          "width": 1048,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "490c115633c001a69fa2f52371dcef21620d90f30bc5e41859789292e2f03e0e"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-05 at 12.22.13 AM.mp4",
+          "size_bytes": 270178,
+          "is_valid": true,
+          "frame_count": 66,
+          "fps": 30.01,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 2.2
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Tarun_024",
+      "parsed_name": "Tarun",
+      "parsed_roll": "024",
+      "images": [
+        {
+          "filename": "91f1c829-b104-4dd5-aa98-81175b38eaf9.jpg",
+          "size_bytes": 142150,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "c61c1c002672af369fb4740521873161f7f3d9db0067d8e11ae6fecfa538602d"
+        },
+        {
+          "filename": "cbdc3fb8-2fdf-4528-8d32-ebc7ba6bb718.jpg",
+          "size_bytes": 176081,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "8ccd1282cfaa3f775fb4b274a3ffe39c0e23fa92789d0814224fd57e94e9ef77"
+        },
+        {
+          "filename": "f3c20b60-f9cd-450e-9fc9-4600d4e79d7b.jpg",
+          "size_bytes": 131437,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "4851c4854229e861a42d42d1c8b05a17c22de68843682e87f79c6fc81d5310cc"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-05 at 12.55.05 AM.mp4",
+          "size_bytes": 364785,
+          "is_valid": true,
+          "frame_count": 89,
+          "fps": 30.01,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 2.97
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Utkarsh_023",
+      "parsed_name": "Utkarsh",
+      "parsed_roll": "023",
+      "images": [
+        {
+          "filename": "80227c3e-6723-4d82-9179-88e359830e64.jpg",
+          "size_bytes": 121779,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "9341adfb0119d37517c5299f6c873c12a21850453ac00ba87dec3874881c9e92"
+        },
+        {
+          "filename": "90eb62c6-5ace-4648-83a9-aeaf230be162.jpg",
+          "size_bytes": 126012,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "89ceedc552ce3321d42b3250a77fa905ede4fb97c58b3428067e4d9f90389676"
+        },
+        {
+          "filename": "b31a75f8-2d62-4309-8ed8-9b0d0de69f6b.jpg",
+          "size_bytes": 125959,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "1204eedaac5deb36cd2ad2580e501b3f6d6cdddac2b4b96cfae9ac9a7d51a02f"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-05 at 12.32.41 AM.mp4",
+          "size_bytes": 292712,
+          "is_valid": true,
+          "frame_count": 71,
+          "fps": 30.01,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 2.37
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "V.Tirumala_Laxman_054",
+      "parsed_name": "V.Tirumala_Laxman",
+      "parsed_roll": "054",
+      "images": [
+        {
+          "filename": "65a5f0e0-fbc8-4196-bc39-0d9e776d727b.jpg",
+          "size_bytes": 147843,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "349e49767cb6b3f6abbf94348874eac7a201877e89f2a912115a919d0cbd4de8"
+        },
+        {
+          "filename": "917c9ac0-1455-4676-acee-efbb1f8f6950.jpg",
+          "size_bytes": 164284,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "10451fdaa9f167688117361cd29c1fa6cb6102d0317ff86fb6747513854beb83"
+        },
+        {
+          "filename": "9603cf9b-0002-43c8-8659-8341f4f8eb1c.jpg",
+          "size_bytes": 124866,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "d3cb8c8eb5f7d30909ab64b6528778ae7fca0fffdac84242becd0e233e4d9783"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-05 at 3.03.01 PM.mp4",
+          "size_bytes": 239319,
+          "is_valid": true,
+          "frame_count": 61,
+          "fps": 29.99,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 2.03
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Vasudev_035",
+      "parsed_name": "Vasudev",
+      "parsed_roll": "035",
+      "images": [
+        {
+          "filename": "96ed9033-6fe0-4a02-b8e5-9f3dbe003a8f.jpg",
+          "size_bytes": 127471,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "0d2db0497a3bb35a303d14791cbd1690b84595f6dea15b97fe9b263ebd99c5be"
+        },
+        {
+          "filename": "988ab059-c2ca-4337-9ad7-873540aceb16.jpg",
+          "size_bytes": 116513,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "b24ce00b3a4bb6256cbe5fe6fb01e4654cf5ff9dff3c43184000462920bd037a"
+        },
+        {
+          "filename": "a5909a60-2c44-4992-bf65-028346d54bc5.jpg",
+          "size_bytes": 115206,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "ae8c27da0603cd7a150f25359b3bf1d178d4ad379247b9aaa0e46e275524ba09"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-04 at 11.41.08 PM.mp4",
+          "size_bytes": 287749,
+          "is_valid": true,
+          "frame_count": 71,
+          "fps": 30.01,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 2.37
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Vinay_032",
+      "parsed_name": "Vinay",
+      "parsed_roll": "032",
+      "images": [
+        {
+          "filename": "72d498ba-3652-4f4b-8fd6-14bd32f51e5a.jpg",
+          "size_bytes": 183604,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "3f53375ff6c1745ac8fb605c0ef21f2f0edcca994cb016560241383674e0f116"
+        },
+        {
+          "filename": "d69a3038-e3e6-454a-bd4c-464d6d41fa13.jpg",
+          "size_bytes": 211913,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "6beee5cbe887a9e2a517e2d73edabb2c1b77fbbfb4ffc59be109115c4c0f8cbb"
+        },
+        {
+          "filename": "db7fd514-cce3-4708-8467-d8c272c916aa.jpg",
+          "size_bytes": 133349,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "67afdf753a5df2a8dc696d8ece00de96a0ae4626b127929172980fd9f54f22a1"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-04 at 9.45.39 PM.mp4",
+          "size_bytes": 418116,
+          "is_valid": true,
+          "frame_count": 101,
+          "fps": 30.01,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 3.37
+        }
+      ],
+      "status": "VALID"
+    },
+    {
+      "folder_name": "Vivek_042",
+      "parsed_name": "Vivek",
+      "parsed_roll": "042",
+      "images": [
+        {
+          "filename": "70755566-1d92-4beb-97c0-3d5d9ad01d21.jpg",
+          "size_bytes": 85110,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "73741dd2984f58df8c6f395eda7339b4d8204144f5004b12790ce05489d9c365"
+        },
+        {
+          "filename": "a43c9102-74e0-4fbd-a635-d7d9280ed280.jpg",
+          "size_bytes": 91726,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "b1cc6cbb6d38e2feac81c3b7af1c847b4ddbb90a65b065378e29264bf984e4b3"
+        },
+        {
+          "filename": "cc92ed59-68d4-42b2-870a-a0dbce2367aa.jpg",
+          "size_bytes": 79880,
+          "width": 1200,
+          "height": 1600,
+          "format": "JPEG",
+          "is_valid": true,
+          "sha256": "18e1cae3d40787427e12502a79bbd0ca1e82e011a7e442b8bda5bd7eb4d305d6"
+        }
+      ],
+      "videos": [
+        {
+          "filename": "WhatsApp Video 2026-11-04 at 10.41.17 PM.mp4",
+          "size_bytes": 171621,
+          "is_valid": true,
+          "frame_count": 41,
+          "fps": 30.01,
+          "width": 480,
+          "height": 854,
+          "duration_seconds": 1.37
+        }
+      ],
+      "status": "VALID"
+    }
+  ],
+  "summary": {
+    "total_images": 147,
+    "valid_images": 147,
+    "corrupt_images": 0,
+    "total_videos": 49,
+    "valid_videos": 49,
+    "corrupt_videos": 0,
+    "students_with_3_photos": 49,
+    "students_with_1_video": 49,
+    "duplicate_image_hashes": 0
+  },
+  "duplicate_files": []
+}

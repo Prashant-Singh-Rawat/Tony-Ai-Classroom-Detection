@@ -174,7 +174,7 @@ def test_api_pose_status_endpoint(client):
 
     assert data["module"] == "computer_vision"
     assert data["submodule"] == "pose_estimation"
-    assert data["modelName"] == "yolov8n-pose"
+    assert data["modelName"] in ["yolov8n-pose", "yolo11n-pose", "yolo26n-pose"]
     assert data["status"] == "READY"
     assert data["supportedKeypointsCount"] == 17
     assert data["cocoKeypointOrder"] == COCO_KEYPOINTS

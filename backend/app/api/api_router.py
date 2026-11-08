@@ -24,12 +24,21 @@ from backend.app.api.routes import (
     agents_router,
     tracking_router,
     lecture_notes_router,
+    dataset_routes_router,
+    exam_routes_router,
+    face_recognition_router,
 )
+from backend.app.api.routes.auth_routes import router as auth_router
+from backend.app.api.routes.university_routes import router as university_router
 
 api_router = APIRouter()
 
 # Health route (also mounted at root /health)
 api_router.include_router(health_router)
+
+# Authentication & Institutional ERP
+api_router.include_router(auth_router)
+api_router.include_router(university_router)
 
 # Core domain routes
 api_router.include_router(dashboard_router)
@@ -50,6 +59,9 @@ api_router.include_router(speech_router)
 api_router.include_router(ocr_router)
 api_router.include_router(datasets_router)
 api_router.include_router(lecture_notes_router)
+api_router.include_router(dataset_routes_router)
+api_router.include_router(exam_routes_router)
+api_router.include_router(face_recognition_router)
 
 # Autonomous Multi-Agent Software Engineering routes
 api_router.include_router(agents_router)

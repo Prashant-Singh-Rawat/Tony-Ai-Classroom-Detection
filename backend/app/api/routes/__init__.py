@@ -17,6 +17,9 @@ from backend.app.api.routes.datasets import router as datasets_router
 from backend.app.api.routes.agents import router as agents_router
 from backend.app.api.routes.tracking import router as tracking_router
 from backend.app.api.routes.lecture_notes import router as lecture_notes_router
+from backend.app.api.routes.dataset_routes import router as dataset_routes_router
+from backend.app.api.routes.exam_routes import router as exam_routes_router
+from backend.app.api.routes.face_recognition_routes import router as face_recognition_router
 
 __all__ = [
     "health_router",
@@ -37,4 +40,7 @@ __all__ = [
     "agents_router",
     "tracking_router",
     "lecture_notes_router",
+    "dataset_routes_router",
+    "exam_routes_router",
+    "face_recognition_router",
 ]

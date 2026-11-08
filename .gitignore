@@ -12,9 +12,11 @@ build/
 
 # ── Virtual environments ───────────────────────────────────────────────────────
 .venv/
+.venv_cuda/
 venv/
 env/
 ENV/
+*.venv*
 
 # ── Model weights & large binary artefacts ────────────────────────────────────
 *.pt
@@ -39,6 +41,15 @@ data/synthetic/**
 data/evaluation/**
 data/lecture_exports/**
 data/lecture_thumbnails/**
+data/lecture_pdfs/**
+data/lecture_uploads/**
+data/student_photos/**
+data/qr_codes/**
+data/classroom_heads_dataset/**
+data/classroom_objects/**
+data/classroom_test/**
+data/chroma/**
+ClassVision_Dataset/**
 !data/lecture_exports/.gitkeep
 !data/lecture_thumbnails/.gitkeep
 
@@ -139,6 +150,11 @@ data/classroom_test/*.jpg
 data/classroom_test/*.png
 data/generated_reports/*.pdf
 data/generated_reports/*.xlsx
+/bus.jpg
+/real_webcam_test.jpg
+benchmark_*.json
+gpu_acceleration_benchmark_results.json
+profile_results.json
 scratch/
 /screenshots/
 classvision-ai/

@@ -10,13 +10,17 @@ import { ReportsPage } from './ReportsPage'
 import { ModelStatusPage } from './ModelStatusPage'
 import { SettingsPage } from './SettingsPage'
 import { AgentCommandCenterPage } from './AgentCommandCenterPage'
+import { StudentsPage } from './StudentsPage'
+import { ExamMonitoringPage } from './ExamMonitoringPage'
 
-describe('All 10 Dashboard Pages Export Integrity', () => {
+describe('All Dashboard Pages Export Integrity', () => {
   const pages = [
     { name: 'LandingPage', component: LandingPage },
     { name: 'DashboardPage', component: DashboardPage },
     { name: 'AgentCommandCenterPage', component: AgentCommandCenterPage },
     { name: 'MonitoringPage (Live Classroom)', component: MonitoringPage },
+    { name: 'StudentsPage (Students & Attendance)', component: StudentsPage },
+    { name: 'ExamMonitoringPage', component: ExamMonitoringPage },
     { name: 'AnalyticsPage', component: AnalyticsPage },
     { name: 'IntelligencePage', component: IntelligencePage },
     { name: 'AskClassVisionPage', component: AskClassVisionPage },

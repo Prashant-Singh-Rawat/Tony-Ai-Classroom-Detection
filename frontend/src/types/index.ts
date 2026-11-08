@@ -31,6 +31,76 @@ export interface BoundingBox {
   statusColor?: 'GREEN' | 'RED' | 'ORANGE' | 'BLUE' | 'YELLOW'
   detectedObjects?: string[]
   zoneClassification?: string
+  studentName?: string
+  rollNo?: string
+  verificationStatus?: 'VERIFIED' | 'NOT_IDENTIFIED' | 'FACE_MATCH_CONFIRMED' | 'CONFIRMING_IDENTITY' | 'IDENTITY_NOT_VERIFIED' | 'QR_VERIFIED' | 'TEACHER_VERIFIED' | string
+  isPresent?: boolean
+  recognitionConfidence?: number
+  faceDetected?: boolean
+  verificationMethod?: string
+}
+
+export interface BiometricConsentStatus {
+  student_id: string
+  name: string
+  roll_no: string
+  consent_status: 'GRANTED' | 'REVOKED' | 'NOT_ENROLLED'
+  granted_at?: string | null
+  revoked_at?: string | null
+  active_templates_count: number
+  active_angles: string[]
+  alternative_method: string
+}
+
+export interface FaceTemplateItem {
+  id: string
+  angle: string
+  version: number
+  model_name: string
+  quality_score: number
+  is_active: boolean
+  embedding_hash: string
+  created_at?: string | null
+}
+
+export interface FaceRescanHistoryItem {
+  id: string
+  angle: string
+  similarity_with_previous: number
+  quality_score: number
+  approved_by: string
+  reason: string
+  created_at?: string | null
+}
+
+export interface FaceRecognitionStats {
+  total_enrolled_students: number
+  biometric_consent_granted: number
+  active_face_templates: number
+  face_detector_model: string
+  face_recognizer_model: string
+  hardware_engine: string
+  default_cosine_threshold: number
+  default_min_margin: number
+  min_confirmation_frames: number
+}
+
+export interface DetectedObjectBox {
+  id: string
+  className: string // "cell phone", "laptop", "book"
+  label: string     // "PHONE DETECTED", "POSSIBLE PHONE — REVIEW REQUIRED"
+  confidence: number
+  x: number         // percentage 0-100
+  y: number
+  w: number
+  h: number
+  x_px?: number
+  y_px?: number
+  w_px?: number
+  h_px?: number
+  associatedTrackId?: string
+  statusColor?: 'RED' | 'ORANGE' | 'BLUE'
+  timestamp?: string
 }
 
 export interface SessionInfo {
@@ -662,7 +732,7 @@ export interface AnalyticsSessionSummaryData {
 
 
 // ---------------------------------------------------------------------------
-// AI Lecture Notes & Video-to-Notes Types
+// AI Lecture Notes & Video-to-Notes Types (Real AI Pipeline)
 // ---------------------------------------------------------------------------
 
 export interface TranscriptSegment {
@@ -672,22 +742,18 @@ export interface TranscriptSegment {
   confidence?: number
 }
 
-export interface OcrBlock {
-  text: string
-  confidence: number
-  bbox?: number[][]
-}
-
-export interface OcrFrameResult {
+export interface FrameAnalysis {
   frame_index: number
-  timestamp_seconds: number
+  timestamp_s: number
   timestamp_formatted: string
   text_content: string
-  text_blocks: OcrBlock[]
-  confidence: number
-  has_math: boolean
-  associated_topic?: string
+  topic: string
+  concepts: string[]
+  frame_description: string
 }
+
+// Legacy alias
+export type OcrFrameResult = FrameAnalysis
 
 export interface TopicItem {
   id: string
@@ -698,18 +764,34 @@ export interface TopicItem {
   start_formatted: string
   end_formatted: string
   subtopics: string[]
-  related_transcript_segments: number[]
-  related_ocr_frames: number[]
+  window_indices?: number[]
 }
 
 export interface StudyNotesSections {
   lecture_title: string
-  subject_and_overview: string
-  introduction: string
+  subject?: string
+  topic?: string
+  video_filename?: string
+  processing_date?: string
+  source_info?: Record<string, any>
+  subject_classification?: string
+  introduction?: string
+  learning_objectives?: string[]
+  chapters?: Array<{
+    chapter_number: number
+    title: string
+    academic_narrative: string
+    core_definitions?: Array<{ term: string; definition: string }>
+    technical_mechanics?: string
+    concrete_examples?: Array<{ context: string; walkthrough: string }>
+    applications?: string[]
+    advantages?: string[]
+    limitations?: string[]
+    related_concepts?: string[]
+  }>
   main_topics: string[]
   detailed_topic_explanations: Array<{
     title: string
-    timestamp_range?: string
     explanation: string
     key_points?: string[]
   }>
@@ -720,14 +802,60 @@ export interface StudyNotesSections {
   }>
   important_definitions: Array<{
     term: string
-    definition: string
+    academic_definition?: string
+    plain_language_explanation?: string
+    example?: string
+    definition?: string
   }>
   important_concepts: Array<{
     concept: string
     description: string
   }>
+  mathematical_formulas?: Array<{
+    name: string
+    equation_latex: string
+    equation_plain: string
+    context: string
+    variable_definitions?: Array<{ variable: string; meaning: string; domain?: string }>
+    step_by_step_calculation?: {
+      problem_statement: string
+      steps: string[]
+      final_result: string
+    }
+  }>
+  algorithms_and_procedures?: Array<{
+    name: string
+    purpose: string
+    input_specification: string
+    output_specification: string
+    step_by_step_procedure: string[]
+    pseudocode: string
+    time_complexity: string
+    space_complexity: string
+  }>
+  comparison_tables?: Array<{
+    dimension: string
+    columns: string[]
+    rows: Array<Record<string, string>>
+    key_takeaway: string
+  }>
   examples: Array<{
     title: string
+    description: string
+  }>
+  examples_and_case_studies?: Array<{
+    case_title: string
+    problem_setting: string
+    solution_steps: string[]
+    outcome_analysis: string
+    is_additional_learning_example?: boolean
+  }>
+  diagrams_and_visual_explanations?: Array<{
+    title: string
+    caption: string
+    diagram_type: string
+    mermaid_code?: string
+    ascii_diagram?: string
     description: string
   }>
   formulas_and_equations: Array<{
@@ -737,11 +865,34 @@ export interface StudyNotesSections {
   }>
   important_points: string[]
   key_takeaways: string[]
+  examination_preparation?: {
+    two_mark_questions?: Array<{ question: string; model_answer: string; key_terms_expected: string[] }>
+    five_mark_questions?: Array<{ question: string; structure: string[]; model_answer: string }>
+    ten_mark_questions?: Array<{ question: string; comprehensive_rubric: string[]; model_answer: string }>
+    numerical_problems?: Array<{
+      problem_statement: string
+      given_parameters: Record<string, any>
+      step_by_step_solution: string[]
+      final_numerical_answer: string
+    }>
+    multiple_choice_questions?: Array<{
+      question: string
+      options: string[]
+      correct_option_index: number
+      explanation: string
+    }>
+  }
+  quick_revision?: {
+    core_rules?: string[]
+    formulas_summary?: Array<{ name: string; formula: string }>
+    mastery_checklist?: string[]
+  }
   quick_revision_notes: string[]
   important_qa: Array<{
     question: string
     answer: string
   }>
+  notes_markdown?: string
 }
 
 export interface SummaryOptions {
@@ -752,6 +903,19 @@ export interface SummaryOptions {
     summary: string
   }>
   quick_revision_sheet: string[]
+}
+
+export interface MCQItem {
+  question: string
+  options: string[]
+  correct_index: number
+  explanation?: string
+}
+
+export interface QuestionsOutput {
+  short_answer: Array<{ question: string; answer: string }>
+  descriptive: Array<{ question: string; answer: string }>
+  mcq: MCQItem[]
 }
 
 export interface VideoMetadata {
@@ -789,24 +953,441 @@ export interface LectureJobResults {
   status: string
   filename?: string
   metadata: VideoMetadata
+  has_speech?: boolean
+  has_visual_content?: boolean
+  content_sufficiency?: 'SUFFICIENT' | 'PARTIAL' | 'INSUFFICIENT'
+  transcript_language?: string
+  transcript_full_text?: string
+  transcript_segments?: TranscriptSegment[]
+  frame_analyses?: FrameAnalysis[]
+  topics?: TopicItem[]
+  notes?: StudyNotesSections
+  summaries?: SummaryOptions
+  questions?: QuestionsOutput
   pdf_available?: boolean
   pdf_filename?: string
   pdf_download_url?: string
   pdf_preview_url?: string
-  note_title?: string
+  docx_available?: boolean
+  docx_filename?: string
+  docx_download_url?: string
+  notes_markdown?: string
   is_sample_note?: boolean
   transparency_label?: string
   transparency_note?: string
-  has_speech?: boolean
-  has_ocr_text?: boolean
-  content_sufficiency?: 'SUFFICIENT' | 'PARTIAL' | 'INSUFFICIENT'
-  content_sufficiency_note?: string
-  transcript_full_text?: string
-  transcript_language?: string
-  transcript_segments?: TranscriptSegment[]
-  ocr_frames?: OcrFrameResult[]
-  topics?: TopicItem[]
-  notes?: StudyNotesSections
-  summaries?: SummaryOptions
   processing_time_seconds?: number
+}
+
+// ---------------------------------------------------------------------------
+// Student Dataset & Verified Attendance Types
+// ---------------------------------------------------------------------------
+
+export interface StudentDatasetItem {
+  student_name: string
+  roll_no: string
+  folder_name: string
+  anonymous_id: string
+  split: string
+  total_images: number
+  total_videos: number
+  status: string
+}
+
+export interface StudentPhotoAnnotation {
+  anonymous_id: string
+  folder_name: string
+  raw_file_name: string
+  processed_file_name: string
+  processed_path: string
+  split: string
+  orientation_label: 'FRONT' | 'LEFT' | 'RIGHT' | 'UNVERIFIED'
+  estimated_yaw_score?: number
+}
+
+export interface AttendanceRosterItem {
+  student_id: string
+  name: string
+  roll_no: string
+  class_name: string
+  department?: string
+  semester?: string
+  section?: string
+  email?: string | null
+  photo_url?: string | null
+  photo_left_url?: string | null
+  photo_right_url?: string | null
+  is_active?: boolean
+  registration_method?: string
+  is_present: boolean
+  verification_status:
+    | 'VERIFIED'
+    | 'NOT_VERIFIED'
+    | 'MANUAL_OVERRIDE'
+    | 'ASSOCIATION_REQUIRES_TEACHER_REVIEW'
+    | 'WAITING_FOR_CAMERA_ASSOCIATION'
+    | string
+  verification_method?: 'FACE' | 'QR' | 'TEACHER' | string
+  recognition_confidence?: number
+  camera_tracking_status: 'TRACKED' | 'UNCERTAIN' | 'NOT_IN_FRAME' | string
+  anonymous_track_id?: string | null
+  hand_raise_count: number
+  hand_raise_duration_sec: number
+  left_turns_count: number
+  right_turns_count: number
+  head_down_count: number
+  phone_detection_count: number
+  tracking_interruption_count: number
+}
+
+export interface ActiveTracksResponse {
+  session_id: string
+  active_tracks_count: number
+  active_tracks: string[]
+  assigned_tracks: Record<string, { student_id: string; name: string; roll_no: string }>
+  unassigned_tracks: string[]
+  camera_linked_count?: number
+}
+
+export interface PhotoQualityResponse {
+  passed: boolean
+  feedback_label?: string
+  brightness: number
+  brightness_status: 'OPTIMAL' | 'TOO_DARK' | 'TOO_BRIGHT'
+  brightness_message: string
+  blur_score: number
+  blur_status: 'SHARP' | 'BLURRY'
+  blur_message: string
+  face_detected: boolean
+  is_centered: boolean
+  face_box?: {
+    x: number
+    y: number
+    w: number
+    h: number
+    coverage_pct: number
+  } | null
+  message: string
+}
+
+export interface StudentCaptureRegisterData {
+  name: string
+  roll_no: string
+  reg_no?: string
+  class_name?: string
+  section?: string
+  department?: string
+  semester?: string
+  email?: string
+  biometric_consent?: boolean
+  photo_base64: string
+  photo_left_base64?: string
+  photo_right_base64?: string
+  session_id?: string
+  link_track_id?: string
+  mark_present?: boolean
+  notes?: string
+  update_if_exists?: boolean
+}
+
+export interface StudentProfileData {
+  id: string
+  name: string
+  roll_no: string
+  class_name: string
+  section: string
+  department: string
+  semester: string
+  email?: string | null
+  photo_url?: string | null
+  photo_left_url?: string | null
+  photo_right_url?: string | null
+  is_active: boolean
+  registration_method?: string
+  notes?: string | null
+  created_at?: string
+  attendance_stats?: {
+    total_sessions: number
+    attended_sessions: number
+    attendance_pct: number
+  }
+}
+
+export interface QRCredentialResponse {
+  credential_id: string
+  student_id: string
+  name: string
+  roll_no: string
+  token: string
+  status: string
+  created_at?: string
+  last_scanned_at?: string
+  qr_image_data_url: string
+  qr_image_url: string
+}
+
+export interface QRVerifyResponse {
+  status: string
+  student_id: string
+  name: string
+  roll_no: string
+  class_name: string
+  department: string
+  session_id: string
+  is_present: boolean
+  verification_status: string
+  camera_tracking_status: string
+  anonymous_track_id: string | null
+  display_status: string
+  timestamp: string
+  message: string
+}
+
+export interface StudentAuditLogItem {
+  id: number
+  action: string
+  updated_fields: string[]
+  previous_values: Record<string, any>
+  new_values: Record<string, any>
+  update_method: string
+  authorized_operator: string
+  timestamp: string
+}
+
+export interface StudentAuditLogsResponse {
+  student_id: string
+  total_logs: number
+  audit_trail: StudentAuditLogItem[]
+}
+
+export interface SessionAttendanceSummary {
+  session_id: string
+  total_students: number
+  present_count: number
+  verified_count: number
+  roster: AttendanceRosterItem[]
+}
+
+export interface LectureHistoryItem {
+  job_id: string
+  session_id: string
+  filename: string
+  title: string
+  duration: string
+  duration_seconds: number
+  status: string
+  created_at: string | null
+  has_notes: boolean
+  pdf_url: string | null
+}
+
+export interface LectureHistoryResponse {
+  total: number
+  jobs: LectureHistoryItem[]
+}
+
+// ---------------------------------------------------------------------------
+// Student Dataset & Verified Attendance Types
+// ---------------------------------------------------------------------------
+
+export interface StudentDatasetItem {
+  student_name: string
+  roll_no: string
+  folder_name: string
+  anonymous_id: string
+  split: string
+  total_images: number
+  total_videos: number
+  status: string
+}
+
+export interface StudentPhotoAnnotation {
+  anonymous_id: string
+  folder_name: string
+  raw_file_name: string
+  processed_file_name: string
+  processed_path: string
+  split: string
+  orientation_label: 'FRONT' | 'LEFT' | 'RIGHT' | 'UNVERIFIED'
+  estimated_yaw_score?: number
+}
+
+export interface AttendanceRosterItem {
+  student_id: string
+  name: string
+  roll_no: string
+  class_name: string
+  department?: string
+  semester?: string
+  section?: string
+  email?: string | null
+  photo_url?: string | null
+  photo_left_url?: string | null
+  photo_right_url?: string | null
+  is_active?: boolean
+  registration_method?: string
+  is_present: boolean
+  verification_status:
+    | 'VERIFIED'
+    | 'NOT_VERIFIED'
+    | 'MANUAL_OVERRIDE'
+    | 'ASSOCIATION_REQUIRES_TEACHER_REVIEW'
+    | 'WAITING_FOR_CAMERA_ASSOCIATION'
+    | string
+  verification_method?: 'FACE' | 'QR' | 'TEACHER' | string
+  recognition_confidence?: number
+  camera_tracking_status: 'TRACKED' | 'UNCERTAIN' | 'NOT_IN_FRAME' | string
+  anonymous_track_id?: string | null
+  hand_raise_count: number
+  hand_raise_duration_sec: number
+  left_turns_count: number
+  right_turns_count: number
+  head_down_count: number
+  phone_detection_count: number
+  tracking_interruption_count: number
+}
+
+export interface ActiveTracksResponse {
+  session_id: string
+  active_tracks_count: number
+  active_tracks: string[]
+  assigned_tracks: Record<string, { student_id: string; name: string; roll_no: string }>
+  unassigned_tracks: string[]
+  camera_linked_count?: number
+}
+
+export interface PhotoQualityResponse {
+  passed: boolean
+  feedback_label?: string
+  brightness: number
+  brightness_status: 'OPTIMAL' | 'TOO_DARK' | 'TOO_BRIGHT'
+  brightness_message: string
+  blur_score: number
+  blur_status: 'SHARP' | 'BLURRY'
+  blur_message: string
+  face_detected: boolean
+  is_centered: boolean
+  face_box?: {
+    x: number
+    y: number
+    w: number
+    h: number
+    coverage_pct: number
+  } | null
+  message: string
+}
+
+export interface StudentCaptureRegisterData {
+  name: string
+  roll_no: string
+  reg_no?: string
+  class_name?: string
+  section?: string
+  department?: string
+  semester?: string
+  email?: string
+  biometric_consent?: boolean
+  photo_base64: string
+  photo_left_base64?: string
+  photo_right_base64?: string
+  session_id?: string
+  link_track_id?: string
+  mark_present?: boolean
+  notes?: string
+  update_if_exists?: boolean
+}
+
+export interface StudentProfileData {
+  id: string
+  name: string
+  roll_no: string
+  class_name: string
+  section: string
+  department: string
+  semester: string
+  email?: string | null
+  photo_url?: string | null
+  photo_left_url?: string | null
+  photo_right_url?: string | null
+  is_active: boolean
+  registration_method?: string
+  notes?: string | null
+  created_at?: string
+  attendance_stats?: {
+    total_sessions: number
+    attended_sessions: number
+    attendance_pct: number
+  }
+}
+
+export interface QRCredentialResponse {
+  credential_id: string
+  student_id: string
+  name: string
+  roll_no: string
+  token: string
+  status: string
+  created_at?: string
+  last_scanned_at?: string
+  qr_image_data_url: string
+  qr_image_url: string
+}
+
+export interface QRVerifyResponse {
+  status: string
+  student_id: string
+  name: string
+  roll_no: string
+  class_name: string
+  department: string
+  session_id: string
+  is_present: boolean
+  verification_status: string
+  camera_tracking_status: string
+  anonymous_track_id: string | null
+  display_status: string
+  timestamp: string
+  message: string
+}
+
+export interface StudentAuditLogItem {
+  id: number
+  action: string
+  updated_fields: string[]
+  previous_values: Record<string, any>
+  new_values: Record<string, any>
+  update_method: string
+  authorized_operator: string
+  timestamp: string
+}
+
+export interface StudentAuditLogsResponse {
+  student_id: string
+  total_logs: number
+  audit_trail: StudentAuditLogItem[]
+}
+
+export interface SessionAttendanceSummary {
+  session_id: string
+  total_students: number
+  present_count: number
+  verified_count: number
+  roster: AttendanceRosterItem[]
+}
+
+export interface LectureHistoryItem {
+  job_id: string
+  session_id: string
+  filename: string
+  title: string
+  duration: string
+  duration_seconds: number
+  status: string
+  created_at: string | null
+  has_notes: boolean
+  pdf_url: string | null
+}
+
+export interface LectureHistoryResponse {
+  total: number
+  jobs: LectureHistoryItem[]
 }

@@ -64,7 +64,7 @@ def test_detect_uploaded_image(client):
     assert data["processingTimeMs"] > 0
     assert "processingFps" in data
     assert "modelName" in data
-    assert data["modelName"] == "yolov8n"
+    assert data["modelName"] in ["yolov8n", "yolo26n"]
     assert "inferenceDevice" in data
     assert "dataSource" in data
     assert data["dataSource"] == "REAL_PROCESSING"
@@ -120,7 +120,7 @@ def test_video_process_synthetic(client):
         assert len(data["timeline"]) == 5
         assert "processingFps" in data
         assert data["status"] == "COMPLETED"
-        assert data["modelName"] == "yolov8n"
+        assert data["modelName"] in ["yolov8n", "yolo26n"]
     finally:
         if os.path.exists(tmp_name):
             try:
